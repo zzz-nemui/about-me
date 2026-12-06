@@ -34,4 +34,4 @@ In the isolated checkout, removing `output: 'export'` let `npm run cf:build` suc
 
 The probe verified routing and rendering. The implementation still needs to resolve slugs from the published D1 snapshot and verify that saved drafts stay private.
 
-The public routes now use the runtime build, look up the requested slug in the published D1 snapshot, and render entry metadata and blocks in the initial HTML. Development tests use a real local D1 store to verify publication, anonymous 404 responses for draft-only entries, and slug changes. The browser UI for creating managed entries is a separate implementation step.
+The public routes now use the runtime build, look up the requested slug in the published D1 snapshot, and render entry metadata and blocks in the initial HTML. Development tests use a real local D1 store to verify publication, anonymous 404 responses for draft-only entries, and slug changes. The editor can switch between the home page, managed pages, and managed articles. Owners can add or remove entries, edit their slugs and blocks, and preview each entry before saving and publishing the site revision.

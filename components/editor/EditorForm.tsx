@@ -1,10 +1,13 @@
-import { isSiteLink, siteDocumentLimits, type LayoutDocument, type SiteBlock } from '../../lib/site-document';
+import { useState } from 'react';
+import { isSiteLink, siteDocumentLimits, type LayoutDocument, type ManagedEntry, type SiteBlock } from '../../lib/site-document';
 import { SiteBlocks } from '../profile/SiteBlocks';
 import { Button } from '../ui/Button';
 import { Card, CardContent } from '../ui/Card';
 import { Input } from '../ui/Input';
 import { Textarea } from '../ui/Textarea';
 import styles from './EditorForm.module.css';
+
+type Collection = 'pages' | 'articles';
 
 type EditorFormProps = {
   document: LayoutDocument;
@@ -17,21 +20,48 @@ type EditorFormProps = {
 };
 
 export function EditorForm({ document, canSave, canPublish, busy, onChange, onSave, onPublish }: EditorFormProps) {
-  function setBlocks(blocks: SiteBlock[]) {
-    onChange({ ...document, blocks });
+  const [entryId, setEntryId] = useState('');
+  const managed = document.version === 3 ? document : null;
+  const collection = managed?.pages.some(({ id }) => id === entryId) ? 'pages' : 'articles';
+  const entry = managed?.[collection].find(({ id }) => id === entryId);
+  const blocks = entry?.blocks ?? document.blocks;
+  const title = entry?.title ?? document.siteTitle;
+  const description = entry?.description ?? document.siteDescription;
+
+  function addEntry(target: Collection) {
+    const next = managed ?? { ...document, version: 3 as const, pages: [], articles: [] };
+    const created: ManagedEntry = { id: crypto.randomUUID(), slug: '', title: '', description: '', blocks: [] };
+    onChange({ ...next, [target]: [...next[target], created] });
+    setEntryId(created.id);
+  }
+
+  function updateEntry(updated: ManagedEntry) {
+    if (!managed) return;
+    onChange({ ...managed, [collection]: managed[collection].map((item) => item.id === updated.id ? updated : item) });
+  }
+
+  function removeEntry() {
+    if (!managed || !entry) return;
+    onChange({ ...managed, [collection]: managed[collection].filter(({ id }) => id !== entry.id) });
+    setEntryId('');
+  }
+
+  function setBlocks(next: SiteBlock[]) {
+    if (entry) updateEntry({ ...entry, blocks: next });
+    else onChange({ ...document, blocks: next });
   }
 
   function updateBlock(index: number, block: SiteBlock) {
-    setBlocks(document.blocks.map((entry, position) => position === index ? block : entry));
+    setBlocks(blocks.map((entry, position) => position === index ? block : entry));
   }
 
   function moveBlock(index: number, offset: number) {
-    const reordered = [...document.blocks];
+    const reordered = [...blocks];
     [reordered[index], reordered[index + offset]] = [reordered[index + offset], reordered[index]];
     setBlocks(reordered);
   }
 
-  const preview = document.blocks.filter((block) => block.heading.trim().length > 0)
+  const preview = blocks.filter((block) => block.heading.trim().length > 0)
     .map((block) => block.kind === 'links'
       ? { ...block, links: block.links.filter((link) => isSiteLink(link)) }
       : block);
@@ -41,19 +71,48 @@ export function EditorForm({ document, canSave, canPublish, busy, onChange, onSa
       <form onSubmit={(event) => { event.preventDefault(); if (canSave && !busy) onSave(); }}>
         <fieldset disabled={busy} className={styles.fields}>
           <Card><CardContent>
-            <h2>サイト設定</h2>
-            <label className={styles.field}>サイト名
-              <Input value={document.siteTitle} maxLength={siteDocumentLimits.title} required
-                onChange={(event) => onChange({ ...document, siteTitle: event.target.value })} />
+            <h2>編集対象</h2>
+            <label className={styles.field}>編集対象
+              <select className="w-full rounded-md border border-solid border-line bg-card px-3 py-2 text-card-foreground"
+                value={entry?.id ?? ''} onChange={(event) => setEntryId(event.target.value)}>
+                <option value="">ホーム</option>
+                {!!managed?.pages.length && <optgroup label="ページ">
+                  {managed.pages.map((item) => <option key={item.id} value={item.id}>{item.title || '無題のページ'}</option>)}
+                </optgroup>}
+                {!!managed?.articles.length && <optgroup label="記事">
+                  {managed.articles.map((item) => <option key={item.id} value={item.id}>{item.title || '無題の記事'}</option>)}
+                </optgroup>}
+              </select>
             </label>
-            <label className={styles.field}>サイトの説明
-              <Textarea value={document.siteDescription} maxLength={siteDocumentLimits.description}
-                onChange={(event) => onChange({ ...document, siteDescription: event.target.value })} />
+            <div className={styles.actions}>
+              <Button variant="outline" disabled={(managed?.pages.length ?? 0) >= siteDocumentLimits.entriesPerCollection}
+                onClick={() => addEntry('pages')}>ページを追加</Button>
+              <Button variant="outline" disabled={(managed?.articles.length ?? 0) >= siteDocumentLimits.entriesPerCollection}
+                onClick={() => addEntry('articles')}>記事を追加</Button>
+              {entry && <Button variant="ghost" onClick={removeEntry}>この項目を削除</Button>}
+            </div>
+            <label className={styles.field}>{entry ? 'タイトル' : 'サイト名'}
+              <Input value={title} maxLength={siteDocumentLimits.title} required
+                onChange={(event) => entry
+                  ? updateEntry({ ...entry, title: event.target.value })
+                  : onChange({ ...document, siteTitle: event.target.value })} />
             </label>
+            <label className={styles.field}>{entry ? '説明' : 'サイトの説明'}
+              <Textarea value={description} maxLength={siteDocumentLimits.description}
+                onChange={(event) => entry
+                  ? updateEntry({ ...entry, description: event.target.value })
+                  : onChange({ ...document, siteDescription: event.target.value })} />
+            </label>
+            {entry && (
+              <label className={styles.field}>URL スラッグ
+                <Input value={entry.slug} maxLength={siteDocumentLimits.entryKey} required pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+                  placeholder="example-page" onChange={(event) => updateEntry({ ...entry, slug: event.target.value })} />
+              </label>
+            )}
           </CardContent></Card>
           <Card><CardContent>
             <h2>ページ構成</h2>
-            {document.blocks.map((block, index) => (
+            {blocks.map((block, index) => (
               <fieldset key={index} className={styles.block}>
                 <legend>{index + 1}. {block.kind === 'text' ? 'テキスト' : 'リンク一覧'}</legend>
                 <label className={styles.field}>セクションの見出し
@@ -89,16 +148,16 @@ export function EditorForm({ document, canSave, canPublish, busy, onChange, onSa
                 )}
                 <div className={styles.actions}>
                   <Button variant="ghost" disabled={index === 0} onClick={() => moveBlock(index, -1)}>上へ移動</Button>
-                  <Button variant="ghost" disabled={index === document.blocks.length - 1} onClick={() => moveBlock(index, 1)}>下へ移動</Button>
-                  <Button variant="ghost" onClick={() => setBlocks(document.blocks.filter((_, position) => position !== index))}>セクションを削除</Button>
+                  <Button variant="ghost" disabled={index === blocks.length - 1} onClick={() => moveBlock(index, 1)}>下へ移動</Button>
+                  <Button variant="ghost" onClick={() => setBlocks(blocks.filter((_, position) => position !== index))}>セクションを削除</Button>
                 </div>
               </fieldset>
             ))}
             <div className={styles.actions}>
-              <Button variant="outline" disabled={document.blocks.length >= siteDocumentLimits.blocks}
-                onClick={() => setBlocks([...document.blocks, { kind: 'text', heading: '', body: '' }])}>テキストを追加</Button>
-              <Button variant="outline" disabled={document.blocks.length >= siteDocumentLimits.blocks}
-                onClick={() => setBlocks([...document.blocks, { kind: 'links', heading: '', links: [] }])}>リンク一覧を追加</Button>
+              <Button variant="outline" disabled={blocks.length >= siteDocumentLimits.blocks}
+                onClick={() => setBlocks([...blocks, { kind: 'text', heading: '', body: '' }])}>テキストを追加</Button>
+              <Button variant="outline" disabled={blocks.length >= siteDocumentLimits.blocks}
+                onClick={() => setBlocks([...blocks, { kind: 'links', heading: '', links: [] }])}>リンク一覧を追加</Button>
             </div>
           </CardContent></Card>
           <div className={styles.actions}>
@@ -111,8 +170,9 @@ export function EditorForm({ document, canSave, canPublish, busy, onChange, onSa
         <Card><CardContent>
           <h2>プレビュー</h2>
           <div className={styles.previewContent}>
-            <h3>{document.siteTitle}</h3>
-            {document.siteDescription && <p>{document.siteDescription}</p>}
+            <h3>{title}</h3>
+            {description && <p>{description}</p>}
+            {entry?.slug && <p>公開 URL <code>/{collection}/{entry.slug}/</code></p>}
             <SiteBlocks blocks={preview} />
           </div>
         </CardContent></Card>

@@ -76,3 +76,59 @@ test('keeps unsaved edits when a different tab has saved first', async ({ page }
   await expect(title).toHaveValue('Unsaved edit');
   await expect(page.getByRole('button', { name: '公開する' })).toBeDisabled();
 });
+
+test('adds, previews, and publishes managed pages and articles', async ({ page }) => {
+  const home: SiteDocument = { version: 2, siteTitle: 'Example site', siteDescription: '', blocks: [] };
+  let draft: { revision: number; document: SiteDocument } = { revision: 1, document: home };
+  let published: typeof draft | null = null;
+
+  await page.route('**/api/editor/draft', async (route) => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: draft });
+    const { revision, document } = route.request().postDataJSON() as typeof draft;
+    expect(revision).toBe(draft.revision);
+    draft = { revision: revision + 1, document };
+    return route.fulfill({ json: { revision: draft.revision } });
+  });
+  await page.route('**/api/editor/publish', async (route) => {
+    expect(route.request().postDataJSON()).toEqual({ revision: draft.revision });
+    published = draft;
+    await route.fulfill({ json: { revision: draft.revision } });
+  });
+
+  await page.goto('/editor/');
+  const preview = page.getByRole('region', { name: 'プレビュー' });
+  const selector = page.getByRole('combobox', { name: '編集対象' });
+  for (const [add, title, slug] of [
+    ['ページを追加', 'Example page', 'example-page'],
+    ['記事を追加', 'Example article', 'example-article'],
+  ] as const) {
+    await page.getByRole('button', { name: add, exact: true }).click();
+    await page.getByRole('textbox', { name: 'タイトル', exact: true }).fill(title);
+    await page.getByRole('textbox', { name: 'URL スラッグ' }).fill(slug);
+    await page.getByRole('button', { name: 'テキストを追加' }).click();
+    await page.getByRole('textbox', { name: 'セクションの見出し' }).fill('Overview');
+    await page.getByRole('textbox', { name: '本文' }).fill('Example body.');
+    await expect(preview.getByRole('heading', { name: title })).toBeVisible();
+    await expect(preview.getByText('Example body.')).toBeVisible();
+  }
+
+  await page.getByRole('button', { name: '下書きを保存' }).click();
+  await expect(page.getByRole('status')).toHaveText('下書きを保存しました。');
+  expect(published).toBeNull();
+  await page.reload();
+  await selector.selectOption({ label: 'Example page' });
+  await expect(page.getByRole('textbox', { name: 'URL スラッグ' })).toHaveValue('example-page');
+  await expect(preview.getByText('/pages/example-page/', { exact: true })).toBeVisible();
+  await expect(preview.getByText('Example body.')).toBeVisible();
+  await page.getByRole('button', { name: '公開する' }).click();
+  await expect(page.getByRole('status')).toHaveText('公開しました。');
+  expect(published).toMatchObject({
+    revision: 2,
+    document: {
+      ...home,
+      version: 3,
+      pages: [{ slug: 'example-page', title: 'Example page' }],
+      articles: [{ slug: 'example-article', title: 'Example article' }],
+    },
+  });
+});

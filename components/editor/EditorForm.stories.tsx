@@ -29,3 +29,24 @@ export const Unsaved: Story = {};
 export const ReadyToPublish: Story = {
   args: { canSave: false, canPublish: true },
 };
+
+export const ManagedContent: Story = {
+  args: {
+    document: {
+      ...meta.args.document,
+      version: 3,
+      pages: [{
+        id: 'page-1',
+        title: 'Example page',
+        slug: 'example-page',
+        description: 'A short page description.',
+        blocks: [{ kind: 'text', heading: 'Overview', body: 'Example body.' }],
+      }],
+      articles: [],
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.selectOptions(canvas.getByRole('combobox', { name: '編集対象' }), 'page-1');
+    await canvas.findByRole('heading', { name: 'Example page' });
+  },
+};

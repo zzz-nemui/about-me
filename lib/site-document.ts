@@ -6,7 +6,7 @@ export type SiteBlock =
 
 type SiteMetadata = { siteTitle: string; siteDescription: string };
 
-type ManagedEntry = {
+export type ManagedEntry = {
   id: string;
   slug: string;
   title: string;
