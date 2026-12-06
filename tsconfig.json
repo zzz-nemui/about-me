@@ -9,6 +9,7 @@
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "module": "esnext",
     "moduleResolution": "bundler",
     "types": ["node", "mdx", "vinext/types"],
@@ -24,6 +25,7 @@
     "components",
     ".storybook",
     "tests",
+    "server",
     "playwright.config.ts",
     "vite.config.ts",
     "cloudflare.config.ts"

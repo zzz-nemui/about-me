@@ -10,7 +10,7 @@
 
 複製した人は、まずコンテンツだけを差し替えて公開できます。自分の説明に必要になったら、コンポーネントを追加し、記事の中で図や操作できるデモを使う方向に拡張できます。開発環境からテスト・公開までを再現する手順もテンプレートに含みます。
 
-MVP の完了条件と進捗は [リリースロードマップ](https://github.com/zzz-nemui/about-me/issues/9) で管理します。
+MVP の完了条件と進捗は [リリースロードマップ](https://github.com/zzz-nemui/about-me/issues/9) で管理します。 ブラウザ編集と公開データの保存方針は [ADR 0003](docs/adr/0003-browser-editor-and-content-storage.md) に記録しています。
 
 ## 自分のサイトを作る
 
@@ -44,7 +44,7 @@ npm run cf:preview
 
 配信方式と無料枠の制約は [ADR 0002](docs/adr/0002-vinext-on-workers.md) を参照してください。
 
-## ブラウザテスト
+## テスト
 
 初回は `npm run test:e2e:install` で Chromium を取得します。Linux で Chromium のシステム依存関係も必要な場合は `npm run test:e2e:install -- --with-deps` を使います。
 
@@ -52,7 +52,7 @@ npm run cf:preview
 npm test
 ```
 
-`npm test` は Workers 向けにビルドし、Playwright がプレビューを起動して、デスクトップとモバイルの両方で記事の閲覧を検証します。ビルド済みなら `npm run test:e2e` で再実行できます。必須 CI の `repository-checks` でも、`cf:build` の成果物に対して同じテストを実行します。
+`npm test` は Miniflare で D1 の統合テストを実行し、Workers 向けにビルドします。その後、Playwright がプレビューを起動して、デスクトップとモバイルの両方で記事の閲覧を検証します。D1 だけを検証する場合は `npm run test:integration`、ビルド済みなら `npm run test:e2e` で再実行できます。必須 CI の `repository-checks` でも、`cf:build` の成果物に対して同じテストを実行します。
 
 ## コンポーネントの確認
 
@@ -66,6 +66,9 @@ npm test
 | `components/` | ページから独立して表示できる UI。対応するスタイルとストーリーを同じ場所に配置 |
 | `content/` | 複製後に差し替えるプロフィールと記事一覧のメタデータ |
 | `content/articles/` | 個人サイトに載せる MDX 記事 |
+| `server/site-content/` | D1 の下書き保存と公開版の読み書き |
+| `migrations/` | D1 のテーブルを作る SQL |
+| `tests/integration/` | Miniflare のローカル D1 を使う統合テスト |
 | `tests/e2e/` | Workers プレビューに対するページ横断のブラウザテスト |
 | `.storybook/` | コンポーネントを単独で表示するための設定 |
 | `docs/adr/` | 配信方式などの設計判断 |
