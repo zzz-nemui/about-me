@@ -3,10 +3,11 @@ import { bindings, defineConfig, defineWorker } from 'cf/config';
 export default defineConfig(({ mode }) => ({
   worker: defineWorker({
     name: 'mathematical-engineers-survival-kit',
-    entrypoint: 'vinext/server/fetch-handler',
+    entrypoint: './server/worker.ts',
     compatibilityDate: '2026-06-01',
     compatibilityFlags: ['nodejs_compat'],
     assets: {
+      runWorkerFirst: ['/api/site', '/api/site/', '/api/editor/*'],
       htmlHandling: 'force-trailing-slash',
       notFoundHandling: '404-page',
     },

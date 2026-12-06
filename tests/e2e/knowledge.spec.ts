@@ -60,3 +60,13 @@ test('存在しないパスは 404 を返す', async ({ page }) => {
   const response = await page.goto('/__missing-e2e-page__/');
   expect(response?.status()).toBe(404);
 });
+
+test('Worker は公開 API を返し、未設定の編集 API を閉じる', async ({ request }) => {
+  const publicResponse = await request.get('/api/site');
+  expect(publicResponse.status()).toBe(200);
+  expect(await publicResponse.json()).toBeNull();
+
+  const editorResponse = await request.get('/api/editor/draft');
+  expect(editorResponse.status()).toBe(503);
+  expect(editorResponse.headers()['cache-control']).toBe('no-store');
+});
