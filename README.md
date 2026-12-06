@@ -21,6 +21,8 @@ MVP の完了条件と進捗は [リリースロードマップ](https://github.
 
 プロフィールや記事の差し替えは `content/` で行い、見せ方を変えたいときは `components/` を編集します。Storybook では、プロフィールの全項目を埋めた状態と自己紹介だけの状態を確認できます。
 
+MDX 記事にはコンポーネントも埋め込めます。`content/articles/numerical-stability.mdx` には、指数を変えて桁落ちを確かめられる例があります。自分のデモを作るときは `components/` に実装を置き、記事から import します。
+
 ## ローカル開発
 
 `.nvmrc` の Node.js バージョンを使用します。

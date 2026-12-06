@@ -36,6 +36,16 @@ test('公開されている記事を開き、元のカテゴリへ戻る', async
       }
       if (title === '桁落ちを避ける式変形') {
         await expect(page.locator('pre code')).toContainText('5e-17');
+        const demo = page.getByRole('group', { name: '桁落ちを試す' });
+        const exponent = demo.getByLabel('10 の指数');
+        const direct = demo.getByLabel('そのまま計算');
+        const stable = demo.getByLabel('式変形して計算');
+        await expect(exponent).toHaveValue('-16');
+        await expect(direct).toHaveText('0');
+        await expect(stable).toHaveText('5.000000e-17');
+        await exponent.selectOption('-1');
+        await expect(direct).toHaveText('4.880885e-2');
+        await expect(stable).toHaveText('4.880885e-2');
       }
 
       await page.getByRole('link', { name: '記事一覧へ戻る' }).click();
