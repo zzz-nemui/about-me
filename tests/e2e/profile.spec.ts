@@ -49,3 +49,27 @@ test('公開サイト名とツールを表示し、記事から戻っても維�
   await expect(tool).toBeVisible();
   await expect(page).toHaveTitle(siteTitle);
 });
+
+
+test('公開されたページ構成だけを指定順に表示する', async ({ page }) => {
+  await page.route('**/api/site', (route) => route.fulfill({
+    json: {
+      revision: 2,
+      document: {
+        version: 2,
+        siteTitle: '私が組み立てたページ',
+        siteDescription: '公開した内容だけを表示します。',
+        blocks: [
+          { kind: 'links', heading: '私の参考資料', links: [{ title: '資料', url: 'https://example.org/resource' }] },
+          { kind: 'text', heading: '今の関心', body: '自由に入力した内容です。' },
+        ],
+      },
+    },
+  }));
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: '私が組み立てたページ' })).toBeVisible();
+  await expect(page.locator('main section[id] h2')).toHaveText(['私の参考資料', '今の関心']);
+  await expect(page.getByRole('link', { name: '資料', exact: true })).toHaveAttribute('href', 'https://example.org/resource');
+  await expect(page.getByRole('heading', { level: 2, name: '制作物', exact: true })).toHaveCount(0);
+});

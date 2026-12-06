@@ -17,6 +17,10 @@
   --color-card: var(--surface);
   --color-card-foreground: var(--ink);
   --color-line: var(--line);
+  --color-muted-foreground: var(--muted);
+  --color-primary: var(--accent);
+  --color-primary-foreground: #fff;
+  --color-accent: var(--accent-surface);
 }
 
 *,

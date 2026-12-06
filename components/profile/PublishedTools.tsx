@@ -1,12 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { isSiteDocument, record, type SiteDocument } from '../../lib/site-document.ts';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { isSiteDocument, record, type SiteDocument, type SiteLink } from '../../lib/site-document.ts';
+import { SiteBlocks } from './SiteBlocks';
+import { SiteHeader } from './SiteHeader';
 import { Card, CardContent } from '../ui/Card';
 import styles from './PublishedTools.module.css';
 
-export function PublishedTools() {
-  const [tools, setTools] = useState<SiteDocument['tools']>([]);
+const PublishedToolContext = createContext<readonly SiteLink[]>([]);
+
+export function PublishedHome({ children }: { children: ReactNode }) {
+  const [site, setSite] = useState<SiteDocument | null>(null);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -17,10 +21,10 @@ export function PublishedTools() {
         const snapshot: unknown = await response.json();
         if (!record(snapshot) || !isSiteDocument(snapshot.document) || abort.signal.aborted) return;
 
-        const { siteTitle, siteDescription, tools } = snapshot.document;
+        const { siteTitle, siteDescription } = snapshot.document;
         document.title = siteTitle;
         document.querySelector('meta[name="description"]')?.setAttribute('content', siteDescription);
-        setTools(tools);
+        setSite(snapshot.document);
       } catch {
         // Keep the bundled profile when published content is unavailable.
       }
@@ -29,10 +33,29 @@ export function PublishedTools() {
     return () => abort.abort();
   }, []);
 
-  return <PublishedToolLinks tools={tools} />;
+  if (site && 'blocks' in site) {
+    const links = site.blocks.map((block, index) => ({ title: block.heading, href: `#section-${index + 1}` }));
+    return (
+      <>
+        <SiteHeader brand={site.siteTitle} links={links} />
+        <main className={styles.composed}>
+          <header>
+            <h1>{site.siteTitle}</h1>
+            {site.siteDescription && <p>{site.siteDescription}</p>}
+          </header>
+          <SiteBlocks blocks={site.blocks} />
+        </main>
+      </>
+    );
+  }
+  return <PublishedToolContext value={site && 'tools' in site ? site.tools : []}>{children}</PublishedToolContext>;
 }
 
-export function PublishedToolLinks({ tools }: Pick<SiteDocument, 'tools'>) {
+export function PublishedTools() {
+  return <PublishedToolLinks tools={useContext(PublishedToolContext)} />;
+}
+
+export function PublishedToolLinks({ tools }: { tools: readonly SiteLink[] }) {
   if (tools.length === 0) return null;
   return (
     <section aria-label="ツール" className={styles.tools}>
