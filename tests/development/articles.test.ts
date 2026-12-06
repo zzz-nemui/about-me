@@ -18,7 +18,7 @@ test('the development Worker renders the home page and its MDX articles', { time
     ([, path]) => path));
   assert.ok(paths.size > 0, 'The home page must link to articles');
   for (const path of paths) {
-    const response = await fetch(new URL(path, baseUrl));
+    const response: Response = await fetch(new URL(path, baseUrl));
     assert.equal(response.status, 200, `The MDX page ${path} must load in development`);
     assert.match(await response.text(), /<article(?:\s|>)/);
   }
