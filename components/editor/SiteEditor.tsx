@@ -121,7 +121,7 @@ export function SiteEditor({ initialDocument }: { initialDocument: LayoutDocumen
     <>
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
-      {dirty && !canSave && <p>サイト名、セクションの見出し、リンク名とリンク先を入力すると保存できます。</p>}
+      {dirty && !canSave && <p>必須項目を入力してください。URL スラッグには半角小文字、数字、ハイフンを使い、同じ種類の項目で重複しないようにしてください。</p>}
       <EditorForm
         document={current.document}
         busy={busy}
