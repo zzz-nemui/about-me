@@ -6,6 +6,10 @@ test('ホームに設定したプロフィールを表示する', async ({ page 
   await expect(page).toHaveTitle(profile.name);
   await expect(page.getByRole('heading', { level: 1, name: profile.name })).toBeVisible();
   await expect(page.getByText(profile.introduction, { exact: true })).toBeVisible();
+  await page.getByRole('navigation', { name: 'サイト内ナビゲーション' }).getByRole('link', { name: '記事' }).click();
+  await expect(page).toHaveURL('/#articles');
+  await expect(page.getByRole('region', { name: '記事', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   for (const [heading, items] of [
     ['経験', profile.experience],
     ['知識・技術', profile.skills],

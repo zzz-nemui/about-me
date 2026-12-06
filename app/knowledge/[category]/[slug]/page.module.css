@@ -1,0 +1,43 @@
+.reading {
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: clamp(1.75rem, 6vw, 4rem) clamp(1rem, 5vw, 2.25rem) 4rem;
+}
+
+.back {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.article h1 {
+  margin-block: 1.2rem 1.5rem;
+  padding-block-end: 1.35rem;
+  border-block-end: 1px solid var(--line);
+  font-size: clamp(1.9rem, 5vw, 3.15rem);
+  letter-spacing: -0.045em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.article h2 {
+  margin-top: 2rem;
+  font-size: clamp(1.15rem, 3vw, 1.4rem);
+}
+
+.article p {
+  line-height: 1.9;
+}
+
+.article pre {
+  overflow-x: auto;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+
+.article :global(.katex-display) {
+  overflow-x: auto;
+  padding-block: 0.35rem;
+}

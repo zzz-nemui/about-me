@@ -1,3 +1,32 @@
 .tools {
+  margin-top: clamp(2rem, 5vw, 4rem);
   overflow-wrap: anywhere;
+}
+
+.tools h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  letter-spacing: -0.04em;
+}
+
+.tools ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tools a {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.tools a:hover {
+  text-decoration: underline;
 }
