@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { CategoryNavigation } from '../components/knowledge/CategoryNavigation';
 import { ProfileOverview } from '../components/profile/ProfileOverview';
-import { PublishedTools } from '../components/profile/PublishedTools';
+import { PublishedHome, PublishedTools } from '../components/profile/PublishedTools';
 import { SiteHeader } from '../components/profile/SiteHeader';
 import { Card, CardContent } from '../components/ui/Card';
 import { profile } from '../content/profile';
@@ -23,7 +23,7 @@ export default function Home() {
   ];
 
   return (
-    <>
+    <PublishedHome>
       <SiteHeader brand={<Link href="/">About Me</Link>} links={links} />
       <main className={styles.home}>
         <ProfileOverview
@@ -62,6 +62,6 @@ export default function Home() {
           </section>
         )}
       </main>
-    </>
+    </PublishedHome>
   );
 }

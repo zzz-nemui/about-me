@@ -30,3 +30,17 @@
 .tools a:hover {
   text-decoration: underline;
 }
+
+.composed {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 8vw, 5rem) clamp(1rem, 5vw, 3rem);
+}
+
+.composed h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 4rem);
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
