@@ -50,7 +50,9 @@ npm run cf:preview
 
 ### ローカル D1
 
-`npm run dev` は起動前に `db/migrations/` の未適用 SQL をローカル D1 に適用します。ローカル環境の起動に Cloudflare アカウントや API トークンは不要です。状態は `.cloudflare/state/` に保存され、開発サーバーを止めても保持されます。
+`npm run dev` は起動前に `db/migrations/` の未適用 SQL をローカル D1 に適用します。ローカル環境の起動に Cloudflare アカウントや API トークンは不要です。状態はユーザーのホームディレクトリにある `.local/state/mathematical-engineers-survival-kit/` 以下にチェックアウトごとに保存され、開発サーバーを止めても保持されます。
+
+保存先は環境変数 `CLOUDFLARE_LOCAL_STATE_DIR` で指定できます。相対パスはリポジトリのルートから解決します。既存のデータを使う場合は、Miniflare が必要とする権限を設定できるファイルシステム上に以前の `.cloudflare/state/` があれば、そのパスを指定できます。WSL の Windows ドライブ上など権限を設定できない場所にある場合は、開発サーバーを停止してから状態ディレクトリを Linux 側へコピーし、そのパスを指定します。
 
 ```sh
 npm run db:status:local
