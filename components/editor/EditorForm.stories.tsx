@@ -50,3 +50,15 @@ export const ManagedContent: Story = {
     await canvas.findByRole('heading', { name: 'Example page' });
   },
 };
+
+export const ToolCards: Story = {
+  args: {
+    document: {
+      ...meta.args.document,
+      blocks: [
+        { kind: 'built-in-tool', heading: 'Example demo', description: 'Compare two calculations.', tool: 'cancellation' },
+        { kind: 'external-tool', heading: 'Example resource', description: 'An external reference.', link: { title: 'Open resource', url: 'https://example.org' } },
+      ],
+    },
+  },
+};

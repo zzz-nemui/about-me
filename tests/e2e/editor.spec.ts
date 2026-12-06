@@ -132,3 +132,52 @@ test('adds, previews, and publishes managed pages and articles', async ({ page }
     },
   });
 });
+
+test('adds and publishes built-in and external tool cards', async ({ page }) => {
+  let saved: SiteDocument | null = null;
+  let published: SiteDocument | null = null;
+  await page.route('**/api/editor/draft', async (route) => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: null });
+    saved = (route.request().postDataJSON() as { document: SiteDocument }).document;
+    return route.fulfill({ json: { revision: 1 } });
+  });
+  await page.route('**/api/editor/publish', async (route) => {
+    published = saved;
+    return route.fulfill({ json: { revision: 1 } });
+  });
+  await page.context().route('**/api/site', (route) => route.fulfill({ json: published && { revision: 1, document: published } }));
+
+  await page.goto('/editor/');
+  await page.getByRole('button', { name: '組み込みツールを追加' }).click();
+  const builtIn = page.getByRole('group', { name: '1. 組み込みツール' });
+  await builtIn.getByRole('textbox', { name: 'セクションの見出し' }).fill('Numerical demo');
+  await page.getByRole('button', { name: '外部ツールを追加' }).click();
+  const external = page.getByRole('group', { name: '2. 外部ツール' });
+  await external.getByRole('textbox', { name: 'セクションの見出し' }).fill('Resource finder');
+  await external.getByRole('textbox', { name: 'リンク名' }).fill('Open resource finder');
+  const url = external.getByRole('textbox', { name: 'リンク先' });
+  await url.fill('http://example.org/finder');
+  await expect(page.getByRole('button', { name: '下書きを保存' })).toBeDisabled();
+  await url.fill('https://example.org/finder');
+
+  const preview = page.getByRole('region', { name: 'プレビュー' });
+  await expect(preview.getByRole('group', { name: '桁落ちを試す' })).toBeVisible();
+  await expect(preview.getByRole('link', { name: 'Open resource finder' })).toHaveAttribute('href', 'https://example.org/finder');
+  await page.getByRole('button', { name: '下書きを保存' }).click();
+  await expect(page.getByRole('status', { name: '', exact: true })).toHaveText('下書きを保存しました。');
+
+  const visitor = await page.context().newPage();
+  const publicResponse = visitor.waitForResponse((response) => new URL(response.url()).pathname === '/api/site');
+  await visitor.goto('/');
+  expect(await (await publicResponse).json()).toBeNull();
+  await expect(visitor.getByRole('heading', { name: 'Numerical demo' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: '公開する' }).click();
+  await expect(page.getByRole('status', { name: '', exact: true })).toHaveText('公開しました。');
+  await visitor.reload();
+  await expect(visitor.getByRole('heading', { name: 'Numerical demo' })).toBeVisible();
+  const tool = visitor.getByRole('group', { name: '桁落ちを試す' });
+  await tool.getByRole('combobox', { name: '10 の指数' }).selectOption('-1');
+  await expect(tool.getByRole('status', { name: 'そのまま計算' })).not.toHaveText('0');
+  await expect(visitor.getByRole('link', { name: 'Open resource finder' })).toHaveAttribute('href', 'https://example.org/finder');
+});

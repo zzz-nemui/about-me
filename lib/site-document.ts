@@ -2,7 +2,9 @@ export type SiteLink = { title: string; url: string };
 
 export type SiteBlock =
   | { kind: 'text'; heading: string; body: string }
-  | { kind: 'links'; heading: string; links: SiteLink[] };
+  | { kind: 'links'; heading: string; links: SiteLink[] }
+  | { kind: 'built-in-tool'; heading: string; description: string; tool: 'cancellation' }
+  | { kind: 'external-tool'; heading: string; description: string; link: SiteLink };
 
 type SiteMetadata = { siteTitle: string; siteDescription: string };
 
@@ -60,10 +62,21 @@ export function isSiteLink(value: unknown, allowRelative = true): value is SiteL
 }
 
 function isSiteBlock(value: unknown): value is SiteBlock {
-  if (!record(value) || Object.keys(value).length !== 3 || !text(value.heading, siteDocumentLimits.title)) return false;
-  if (value.kind === 'text') return text(value.body, siteDocumentLimits.body, true);
-  return value.kind === 'links' && Array.isArray(value.links)
-    && value.links.length <= siteDocumentLimits.links && value.links.every((link: unknown) => isSiteLink(link));
+  if (!record(value) || !text(value.heading, siteDocumentLimits.title)) return false;
+  const fieldCount = Object.keys(value).length;
+  switch (value.kind) {
+    case 'text':
+      return fieldCount === 3 && text(value.body, siteDocumentLimits.body, true);
+    case 'links':
+      return fieldCount === 3 && Array.isArray(value.links)
+        && value.links.length <= siteDocumentLimits.links && value.links.every((link: unknown) => isSiteLink(link));
+    case 'built-in-tool':
+      return fieldCount === 4 && value.tool === 'cancellation' && text(value.description, siteDocumentLimits.description, true);
+    case 'external-tool':
+      return fieldCount === 4 && text(value.description, siteDocumentLimits.description, true) && isSiteLink(value.link, false);
+    default:
+      return false;
+  }
 }
 
 function isBlockList(value: unknown): value is SiteBlock[] {

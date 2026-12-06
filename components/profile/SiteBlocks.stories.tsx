@@ -14,3 +14,12 @@ export const UserDefinedSections: Story = {
     ],
   },
 };
+
+export const ToolCards: Story = {
+  args: {
+    blocks: [
+      { kind: 'built-in-tool', heading: 'Example demo', description: 'Compare two calculations.', tool: 'cancellation' },
+      { kind: 'external-tool', heading: 'Example resource', description: 'An external reference.', link: { title: 'Open resource', url: 'https://example.org' } },
+    ],
+  },
+};

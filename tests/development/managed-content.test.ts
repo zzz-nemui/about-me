@@ -43,7 +43,11 @@ test('managed routes render only the published D1 revision', { timeout: 60_000 }
     slug: 'reference',
     title: 'Published reference',
     description: 'A selected resource.',
-    blocks: [{ kind: 'text', heading: 'Details', body: 'A <strong>plain text</strong> example.' }],
+    blocks: [
+      { kind: 'text', heading: 'Details', body: 'A <strong>plain text</strong> example.' },
+      { kind: 'built-in-tool', heading: 'Numerical demo', description: '', tool: 'cancellation' },
+      { kind: 'external-tool', heading: 'Resource finder', description: 'Find a resource.', link: { title: 'Open resource finder', url: 'https://example.org/finder' } },
+    ],
   };
   const article = { ...page, id: 'article-1', title: 'Published article' };
   const document = { version: 3, siteTitle: 'Example site', siteDescription: '', blocks: [], pages: [page], articles: [article] };
@@ -64,6 +68,8 @@ test('managed routes render only the published D1 revision', { timeout: 60_000 }
     const html = await response.text();
     assert.ok(html.includes(`<title>${entry.title}</title>`));
     assert.ok(html.includes(`<h1>${entry.title}</h1>`));
+    assert.ok(html.includes('<h2>Numerical demo</h2>'));
+    assert.ok(html.includes('<a href="https://example.org/finder">Open resource finder</a>'));
     assert.match(html, /A &lt;strong&gt;plain text&lt;\/strong&gt; example\./);
   }
 

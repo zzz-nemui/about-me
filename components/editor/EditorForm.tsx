@@ -9,6 +9,13 @@ import styles from './EditorForm.module.css';
 
 type Collection = 'pages' | 'articles';
 
+const blockLabels: Record<SiteBlock['kind'], string> = {
+  text: 'テキスト',
+  links: 'リンク一覧',
+  'built-in-tool': '組み込みツール',
+  'external-tool': '外部ツール',
+};
+
 type EditorFormProps = {
   document: LayoutDocument;
   canSave: boolean;
@@ -61,7 +68,8 @@ export function EditorForm({ document, canSave, canPublish, busy, onChange, onSa
     setBlocks(reordered);
   }
 
-  const preview = blocks.filter((block) => block.heading.trim().length > 0)
+  const preview = blocks.filter((block) => block.heading.trim().length > 0
+    && (block.kind !== 'external-tool' || isSiteLink(block.link, false)))
     .map((block) => block.kind === 'links'
       ? { ...block, links: block.links.filter((link) => isSiteLink(link)) }
       : block);
@@ -114,17 +122,18 @@ export function EditorForm({ document, canSave, canPublish, busy, onChange, onSa
             <h2>ページ構成</h2>
             {blocks.map((block, index) => (
               <fieldset key={index} className={styles.block}>
-                <legend>{index + 1}. {block.kind === 'text' ? 'テキスト' : 'リンク一覧'}</legend>
+                <legend>{index + 1}. {blockLabels[block.kind]}</legend>
                 <label className={styles.field}>セクションの見出し
                   <Input value={block.heading} required maxLength={siteDocumentLimits.title}
                     onChange={(event) => updateBlock(index, { ...block, heading: event.target.value })} />
                 </label>
-                {block.kind === 'text' ? (
+                {block.kind === 'text' && (
                   <label className={styles.field}>本文
                     <Textarea value={block.body} maxLength={siteDocumentLimits.body}
                       onChange={(event) => updateBlock(index, { ...block, body: event.target.value })} />
                   </label>
-                ) : (
+                )}
+                {block.kind === 'links' && (
                   <>
                     {block.links.map((link, linkIndex) => (
                       <div key={linkIndex} className={styles.link}>
@@ -146,6 +155,25 @@ export function EditorForm({ document, canSave, canPublish, busy, onChange, onSa
                       onClick={() => updateBlock(index, { ...block, links: [...block.links, { title: '', url: '' }] })}>リンクを追加</Button>
                   </>
                 )}
+                {(block.kind === 'built-in-tool' || block.kind === 'external-tool') && (
+                  <label className={styles.field}>ツールの説明
+                    <Textarea value={block.description} maxLength={siteDocumentLimits.description}
+                      onChange={(event) => updateBlock(index, { ...block, description: event.target.value })} />
+                  </label>
+                )}
+                {block.kind === 'built-in-tool' && <p>桁落ちを試す</p>}
+                {block.kind === 'external-tool' && (
+                  <>
+                    <label className={styles.field}>リンク名
+                      <Input value={block.link.title} required maxLength={siteDocumentLimits.title}
+                        onChange={(event) => updateBlock(index, { ...block, link: { ...block.link, title: event.target.value } })} />
+                    </label>
+                    <label className={styles.field}>リンク先
+                      <Input value={block.link.url} type="url" required maxLength={siteDocumentLimits.url} placeholder="https://example.org/"
+                        onChange={(event) => updateBlock(index, { ...block, link: { ...block.link, url: event.target.value } })} />
+                    </label>
+                  </>
+                )}
                 <div className={styles.actions}>
                   <Button variant="ghost" disabled={index === 0} onClick={() => moveBlock(index, -1)}>上へ移動</Button>
                   <Button variant="ghost" disabled={index === blocks.length - 1} onClick={() => moveBlock(index, 1)}>下へ移動</Button>
@@ -158,6 +186,10 @@ export function EditorForm({ document, canSave, canPublish, busy, onChange, onSa
                 onClick={() => setBlocks([...blocks, { kind: 'text', heading: '', body: '' }])}>テキストを追加</Button>
               <Button variant="outline" disabled={blocks.length >= siteDocumentLimits.blocks}
                 onClick={() => setBlocks([...blocks, { kind: 'links', heading: '', links: [] }])}>リンク一覧を追加</Button>
+              <Button variant="outline" disabled={blocks.length >= siteDocumentLimits.blocks}
+                onClick={() => setBlocks([...blocks, { kind: 'built-in-tool', heading: '', description: '', tool: 'cancellation' }])}>組み込みツールを追加</Button>
+              <Button variant="outline" disabled={blocks.length >= siteDocumentLimits.blocks}
+                onClick={() => setBlocks([...blocks, { kind: 'external-tool', heading: '', description: '', link: { title: '', url: '' } }])}>外部ツールを追加</Button>
             </div>
           </CardContent></Card>
           <div className={styles.actions}>

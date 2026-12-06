@@ -129,11 +129,25 @@ test('editor API validates, saves and publishes while public reads only see the 
   };
   const invalidLayout = { ...layout, blocks: [{ kind: 'links', heading: 'Invalid', links: [{ title: 'External', url: '//example.org' }] }] };
   assert.equal((await call(draft, { method: 'PUT', body: JSON.stringify({ revision: 2, document: invalidLayout }) })).status, 400);
-  const layoutSave = await call(draft, { method: 'PUT', body: JSON.stringify({ revision: 2, document: layout }) });
+  const toolLayout = {
+    ...layout,
+    blocks: [...layout.blocks,
+      { kind: 'built-in-tool', heading: 'Numerical demo', description: '', tool: 'cancellation' },
+      { kind: 'external-tool', heading: 'Resource', description: '', link: { title: 'Open resource', url: 'https://example.org' } },
+    ],
+  };
+  for (const invalid of [
+    { kind: 'built-in-tool', heading: 'Unknown tool', description: '', tool: 'unknown' },
+    { kind: 'external-tool', heading: 'Invalid URL', description: '', link: { title: 'Invalid link', url: '/local/' } },
+  ]) {
+    const response = await call(draft, { method: 'PUT', body: JSON.stringify({ revision: 2, document: { ...layout, blocks: [invalid] } }) });
+    assert.equal(response.status, 400);
+  }
+  const layoutSave = await call(draft, { method: 'PUT', body: JSON.stringify({ revision: 2, document: toolLayout }) });
   assert.deepEqual(await layoutSave.json(), { revision: 3 });
   assert.deepEqual(await (await call(publicPath, { owner: false })).json(), { revision: 1, document });
   assert.equal((await call(publish, { method: 'POST', body: '{"revision":3}' })).status, 200);
-  assert.deepEqual(await (await call(publicPath, { owner: false })).json(), { revision: 3, document: layout });
+  assert.deepEqual(await (await call(publicPath, { owner: false })).json(), { revision: 3, document: toolLayout });
 
   const page = {
     id: 'page-1',
@@ -159,7 +173,7 @@ test('editor API validates, saves and publishes while public reads only see the 
   assert.equal(managedSave.status, 200);
   assert.deepEqual(await managedSave.json(), { revision: 4 });
   assert.deepEqual(await (await call(draft)).json(), { revision: 4, document: managed });
-  assert.deepEqual(await (await call(publicPath, { owner: false })).json(), { revision: 3, document: layout });
+  assert.deepEqual(await (await call(publicPath, { owner: false })).json(), { revision: 3, document: toolLayout });
   assert.equal((await call(publish, { method: 'POST', body: '{"revision":4}' })).status, 200);
   assert.deepEqual(await (await call(publicPath, { owner: false })).json(), { revision: 4, document: managed });
 });
