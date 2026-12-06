@@ -2,15 +2,16 @@
   min-inline-size: 0;
   margin: 1.5rem 0;
   padding: 1rem;
-  border: 1px solid #abc2bc;
+  border: 1px solid #ddd1f3;
   border-radius: 0.5rem;
-  background: #f4f8f7;
-  color: #182524;
+  background: var(--accent-surface);
+  color: var(--ink);
 }
 
 .demo legend {
   padding-inline: 0.35rem;
   font-weight: 700;
+  color: var(--accent);
 }
 
 .demo p {
@@ -29,12 +30,20 @@
 }
 
 .input select {
-  padding: 0.25rem 0.5rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
 }
 
 .results > div {
   flex: 1 1 14rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--surface);
 }
 
 .results code {

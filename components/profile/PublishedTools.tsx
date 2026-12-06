@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { isSiteDocument, record, type SiteDocument } from '../../lib/site-document.ts';
+import { Card, CardContent } from '../ui/Card';
 import styles from './PublishedTools.module.css';
 
 export function PublishedTools() {
@@ -38,7 +39,15 @@ export function PublishedToolLinks({ tools }: Pick<SiteDocument, 'tools'>) {
       <h2>ツール</h2>
       <ul>
         {tools.map(({ title, url }, index) => (
-          <li key={`${index}:${url}`}><a href={url}>{title}</a></li>
+          <li key={`${index}:${url}`}>
+            <Card>
+              <CardContent className="p-0">
+                <a href={url}>
+                  {title} <span aria-hidden="true">↗</span>
+                </a>
+              </CardContent>
+            </Card>
+          </li>
         ))}
       </ul>
     </section>
