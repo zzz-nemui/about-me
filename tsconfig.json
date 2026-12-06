@@ -21,6 +21,10 @@
   "include": [
     "app",
     "content",
+    "components",
+    ".storybook",
+    "tests",
+    "playwright.config.ts",
     "vite.config.ts",
     "cloudflare.config.ts"
   ],
