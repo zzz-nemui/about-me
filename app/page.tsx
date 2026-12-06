@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { CategoryNavigation } from '../components/knowledge/CategoryNavigation';
 import { ProfileOverview } from '../components/profile/ProfileOverview';
+import { PublishedTools } from '../components/profile/PublishedTools';
 import { profile } from '../content/profile';
 import { articleCategories, articles } from '../content/articles';
 import styles from './page.module.css';
@@ -16,6 +17,7 @@ export default function Home() {
   return (
     <main className={styles.home}>
       <ProfileOverview profile={profile} />
+      <PublishedTools />
       {categories.length > 0 && (
         <section aria-label="記事">
           <h2>記事</h2>
