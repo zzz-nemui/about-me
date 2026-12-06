@@ -1,0 +1,86 @@
+{
+  "expression": "sqrt(1 + 10^exponent) - 1",
+  "precisionDigits": 80,
+  "samples": [
+    {
+      "exponent": -20,
+      "reference": "5.0000000000000000e-21"
+    },
+    {
+      "exponent": -19,
+      "reference": "5.0000000000000000e-20"
+    },
+    {
+      "exponent": -18,
+      "reference": "5.0000000000000000e-19"
+    },
+    {
+      "exponent": -17,
+      "reference": "5.0000000000000000e-18"
+    },
+    {
+      "exponent": -16,
+      "reference": "4.9999999999999999e-17"
+    },
+    {
+      "exponent": -15,
+      "reference": "4.9999999999999988e-16"
+    },
+    {
+      "exponent": -14,
+      "reference": "4.9999999999999875e-15"
+    },
+    {
+      "exponent": -13,
+      "reference": "4.9999999999998750e-14"
+    },
+    {
+      "exponent": -12,
+      "reference": "4.9999999999987500e-13"
+    },
+    {
+      "exponent": -11,
+      "reference": "4.9999999999875000e-12"
+    },
+    {
+      "exponent": -10,
+      "reference": "4.9999999998750000e-11"
+    },
+    {
+      "exponent": -9,
+      "reference": "4.9999999987500000e-10"
+    },
+    {
+      "exponent": -8,
+      "reference": "4.9999999875000001e-9"
+    },
+    {
+      "exponent": -7,
+      "reference": "4.9999998750000062e-8"
+    },
+    {
+      "exponent": -6,
+      "reference": "4.9999987500006250e-7"
+    },
+    {
+      "exponent": -5,
+      "reference": "4.9999875000624996e-6"
+    },
+    {
+      "exponent": -4,
+      "reference": "4.9998750062496094e-5"
+    },
+    {
+      "exponent": -3,
+      "reference": "4.9987506246096482e-4"
+    },
+    {
+      "exponent": -2,
+      "reference": "4.9875621120890270e-3"
+    },
+    {
+      "exponent": -1,
+      "reference": "4.8808848170151547e-2"
+    }
+  ]
+}
