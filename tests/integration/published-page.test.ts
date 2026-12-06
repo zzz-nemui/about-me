@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import { test } from 'node:test';
 import { Miniflare } from 'miniflare';
-import { SiteContentStore } from '../../server/site-content/store.ts';
+import { SiteContentStore } from '../../db/site-content-store.ts';
 
 test('Workers render only published settings and escape them in the HTML', async (t) => {
   const renderer = new URL('../../server/site-content/published-page.ts', import.meta.url);
@@ -44,7 +44,7 @@ test('Workers render only published settings and escape them in the HTML', async
   t.after(() => miniflare.dispose());
 
   const db = await miniflare.getD1Database('CONTENT_DB');
-  const migration = new URL('../../migrations/0001_site_content.sql', import.meta.url);
+  const migration = new URL('../../db/migrations/0001_site_content.sql', import.meta.url);
   await db.prepare(await readFile(migration, 'utf8')).run();
   const store = new SiteContentStore(db);
   const url = 'https://about-me.example/';

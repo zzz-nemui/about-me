@@ -3,9 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { test, type TestContext } from 'node:test';
 import { Miniflare } from 'miniflare';
 import { handleSiteContentRequest } from '../../server/site-content/editor-api.ts';
-import { SiteContentStore } from '../../server/site-content/store.ts';
+import { SiteContentStore } from '../../db/site-content-store.ts';
 
-const migration = new URL('../../migrations/0001_site_content.sql', import.meta.url);
+const migration = new URL('../../db/migrations/0001_site_content.sql', import.meta.url);
 
 async function createStore(t: TestContext) {
   const miniflare = new Miniflare({
