@@ -41,6 +41,9 @@
   },
   "overrides": {
     "katex": "$katex",
+    "satori": {
+      "fflate": "0.7.5"
+    },
     "cf": {
       "@cloudflare/runtime-types": "0.1.38",
       "miniflare": "5.20261201.0-beta"
