@@ -1,3 +1,5 @@
+import { CancellationDemo } from '../../components/knowledge/CancellationDemo';
+
 浮動小数点数で近い値を引くと、共通する上位の桁が消え、入力や途中の丸め誤差が結果に対して相対的に大きくなることがあります。これを桁落ちと呼びます。
 
 ## 平方根の差を計算する
@@ -20,5 +22,7 @@ const x = 1e-16;
 console.log(Math.sqrt(1 + x) - 1);       // 0
 console.log(x / (Math.sqrt(1 + x) + 1)); // 5e-17
 ```
+
+<CancellationDemo />
 
 近い値の差が必要なときは、式を変形して小さな差を直接表せるか試し、通常の入力と差が特に小さくなる入力の両方で計算結果を確かめます。
