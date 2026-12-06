@@ -61,6 +61,13 @@ test('returns 404 for an unknown path', async ({ page }) => {
   expect(response?.status()).toBe(404);
 });
 
+test('returns 404 for a managed page or article without published content', async ({ request }) => {
+  for (const path of ['/pages/missing/', '/articles/missing/']) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(404);
+  }
+});
+
 test('serves the public API and disables the unconfigured editor API', async ({ request }) => {
   const publicResponse = await request.get('/api/site');
   expect(publicResponse.status()).toBe(200);
