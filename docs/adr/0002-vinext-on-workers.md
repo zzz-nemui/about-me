@@ -13,3 +13,5 @@ Cloudflareが推奨するvinext 1.4.7とCloudflare Viteプラグインを採用�
 記事URLは `generateStaticParams` で列挙し、記事が見つからない場合は `notFound()` を返す。vinext 1.4.7では、このルートに `dynamicParams = false` も指定すると静的生成中に404が返ったため、記事の存在確認で404を処理する。
 
 ロックファイルからのインストール、型検査、Cloudflare向けビルドとデプロイ設定のdry runを確認した。Workersのローカルプレビューで、トップ、記事の数式とCSS、末尾スラッシュ、404、検証用PDFの応答を確認した。
+
+開発サーバーでは、MDX プラグインを `enforce: 'pre'` にし、RSC の解析より前に MDX を JavaScript へ変換する。開発用 Worker のトップと記事が応答することを `npm run test:dev` で検証する。
