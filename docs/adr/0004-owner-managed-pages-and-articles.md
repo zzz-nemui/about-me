@@ -25,3 +25,11 @@ The editor lists entries and lets the owner create, edit, and remove them in the
 ## Alternatives considered
 
 Per-entry D1 rows would allow independently published entries and larger sites. They would require additional storage and a policy for navigation and cross-entry links during partial publication. Revisit this when there is a need for independent publishing or the bounded site snapshot becomes too small.
+
+## Workers routing verification
+
+A temporary App Router route at `/pages/[slug]/` exposed the slug in the initial HTML and called `notFound()` for a missing entry. With the current `output: 'export'` setting, vinext rejected the build because the dynamic route had no `generateStaticParams()`. Owner-created slugs are unknown at build time, so use the Workers runtime build for managed routes.
+
+In the isolated checkout, removing `output: 'export'` let `npm run cf:build` succeed. Workers preview rendered the initial HTML for a slug chosen after the build. The probe's missing route returned 404, both bundled MDX article URLs returned 200, and an unknown article returned 404. All 18 existing Playwright tests passed against the runtime build.
+
+The probe verified routing and rendering. The implementation still needs to resolve slugs from the published D1 snapshot and verify that saved drafts stay private.
