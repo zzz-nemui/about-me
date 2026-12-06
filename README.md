@@ -50,14 +50,14 @@ npm run cf:preview
 
 ### ローカル D1
 
-`npm run dev` は起動前に `migrations/` の未適用 SQL をローカル D1 に適用します。ローカル環境の起動に Cloudflare アカウントや API トークンは不要です。状態は `.cloudflare/state/` に保存され、開発サーバーを止めても保持されます。
+`npm run dev` は起動前に `db/migrations/` の未適用 SQL をローカル D1 に適用します。ローカル環境の起動に Cloudflare アカウントや API トークンは不要です。状態は `.cloudflare/state/` に保存され、開発サーバーを止めても保持されます。
 
 ```sh
 npm run db:status:local
 npm run db:migrate:local
 ```
 
-スキーマを変更するときは `migrations/` に次の番号の SQL ファイルを追加します。適用履歴が残るため、同じコマンドを再実行しても適用済みの SQL は再実行されません。CI でも空のローカル D1 にこの手順でマイグレーションを適用します。本番 D1 のバインドとマイグレーションは、公開ページを D1 につなぐ段階で設定します。
+スキーマを変更するときは `db/migrations/` に次の番号の SQL ファイルを追加します。適用履歴が残るため、同じコマンドを再実行しても適用済みの SQL は再実行されません。CI でも空のローカル D1 にこの手順でマイグレーションを適用します。本番 D1 のバインドとマイグレーションは、公開ページを D1 につなぐ段階で設定します。
 
 ## テスト
 
@@ -84,12 +84,15 @@ npm test
 | `components/ui/` | shadcn/ui をベースにした共通部品 |
 | `content/` | 複製後に差し替えるプロフィールと記事一覧のメタデータ |
 | `content/articles/` | 個人サイトに載せる MDX 記事 |
-| `server/site-content/` | D1 の下書き保存と公開版の読み書き |
-| `migrations/` | D1 のテーブルを作る SQL |
+| `server/` | Worker、所有者認証、編集・公開 API、公開 HTML の処理 |
+| `db/` | D1 に対する下書き・公開版の読み書き |
+| `db/migrations/` | D1 のテーブルや制約の変更履歴 |
 | `tests/integration/` | Miniflare のローカル D1 を使う統合テスト |
 | `tests/e2e/` | Workers プレビューに対するページ横断のブラウザテスト |
 | `.storybook/` | コンポーネントを単独で表示するための設定 |
 | `docs/adr/` | 配信方式などの設計判断 |
+
+`app/` と `components/` は表示を担当し、ブラウザは API を通して公開データや下書きにアクセスします。サーバーで認証・入力検証を行い、`db/` が SQL で保存と読み出しを行います。
 
 MVP の開発環境は `.nvmrc`、`npm ci`、Linux 上の CI でそろえます。Chromium の OS 依存関係はブラウザテストのセットアップコマンドで追加できます。Docker が必要なサービスを導入するときや、OS 差によるセットアップの問題が繰り返されるときに Dev Container の採用を検討します。
 

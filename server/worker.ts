@@ -2,7 +2,7 @@ import vinext from 'vinext/server/fetch-handler';
 import { handleSiteContentRequest, siteContentPath } from './site-content/editor-api';
 import { renderPublishedHome } from './site-content/published-page';
 import { createOwnerAuthenticator } from './site-content/owner-authentication';
-import { SiteContentStore } from './site-content/store';
+import { SiteContentStore } from '../db/site-content-store';
 
 type Bindings = {
   CONTENT_DB?: ConstructorParameters<typeof SiteContentStore>[0];
