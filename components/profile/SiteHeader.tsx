@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 import styles from './SiteHeader.module.css';
 
 type SiteHeaderProps = {
-  brand?: ReactNode;
+  brand: ReactNode;
   links?: readonly { title: string; href: string }[];
 };
 
-export function SiteHeader({ brand = 'About Me', links = [] }: SiteHeaderProps) {
+export function SiteHeader({ brand, links = [] }: SiteHeaderProps) {
   return (
     <header className={styles.shell}>
       <div className={styles.header}>

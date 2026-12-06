@@ -5,12 +5,18 @@ const meta = {
   component: ProfileOverview,
   args: {
     profile: {
-      name: 'サンプル 太郎',
-      introduction: '数値計算と確率論を学んでいます。',
-      experience: [{ title: '確率論の学習', description: '定義から定理を導き、例題で確かめました。' }],
-      skills: ['数値計算'],
-      projects: [{ title: '丸め誤差の例題集', description: '短いコードで計算結果を比較します。' }],
-      interests: ['数値計算の安定性'],
+      name: 'Profile name',
+      introduction: 'A short profile introduction.',
+      headings: {
+        experience: 'Example experience section',
+        skills: 'Example skills section',
+        projects: 'Example projects section',
+        interests: 'Example interests section',
+      },
+      experience: [{ title: 'Example experience', description: 'A short description of the experience.' }],
+      skills: ['Example skill'],
+      projects: [{ title: 'Example project', description: 'A short description of the project.' }],
+      interests: ['Example interest'],
     },
   },
 } satisfies Meta<typeof ProfileOverview>;
@@ -18,7 +24,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const FullProfile: Story = {};
+export const FullProfile: Story = {
+  play: async ({ canvas }) => {
+    for (const heading of Object.values(meta.args.profile.headings)) {
+      await canvas.findByRole('heading', { level: 2, name: heading });
+    }
+  },
+};
 
 export const IntroductionOnly: Story = {
   args: {

@@ -19,3 +19,14 @@
 - ページ遷移や画面表示の変更では、Playwright の E2E を追加または更新し、`npm test` で Workers 向けのビルドから検証する。ビルド済みの成果物には `npm run test:e2e` を使う。
 - ページから独立して確認できる UI を追加・変更するときは、コンポーネントと同じ場所に Storybook のストーリーを追加・更新し、代表的な表示状態を確認する。フォルダごとの責務は README の構成に従う。
 - 振る舞いに影響しない文書や文言のみの変更は、差分と必要な表示を確認する。環境の制約でテストを実行できない場合は、未確認の項目と理由を完了報告に記載する。
+
+## Language in code
+
+- Use English for identifiers, comments, developer logs, test names, and test and Storybook fixtures.
+- Use the site's language for user-facing copy and assertions against that copy.
+
+## Site content
+
+- The site owner decides all published content text, including site titles, section headings, navigation labels, link text, descriptions, and profile details. Read published text from the owner's content data and pass it into UI components through props.
+- Keep starter content in the content layer. Shared components render supplied content and own only the interface text for their controls and accessibility.
+- Use generic placeholders such as "Profile name" and "Example project" in Storybook stories and test fixtures. Keep personal names, biographies, affiliations, and project details specific to an individual out of UI source, stories, and fixtures.

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { SiteEditor } from '../../components/editor/SiteEditor';
 import { SiteHeader } from '../../components/profile/SiteHeader';
 import { profile } from '../../content/profile';
+import { siteContent } from '../../content/site';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 export default function EditorPage() {
   return (
     <>
-      <SiteHeader brand={<Link href="/">About Me</Link>} />
+      <SiteHeader brand={<Link href="/">{siteContent.brand}</Link>} />
       <main className={styles.editor}>
         <header className={styles.heading}>
           <h1>サイトを編集</h1>

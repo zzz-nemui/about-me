@@ -15,7 +15,7 @@ MVP の完了条件と進捗は [リリースロードマップ](https://github.
 ## 自分のサイトを作る
 
 1. GitHub の **Use this template → Create a new repository** で、自分のリポジトリを作成します。
-2. `content/profile.ts` の名前、自己紹介、経験、知識・技術、制作物、関心を差し替えます。空の配列にした項目は表示されません。
+2. `content/profile.ts` のプロフィールと各セクションの見出しを差し替えます。空の配列にした項目は表示されません。サンプルサイトのブランド名、ナビゲーション、記事とツールの見出しやリンク文言は `content/site.ts` で変更できます。
 3. `content/articles/` に MDX 記事を置き、`content/articles.ts` に記事とカテゴリを登録します。サンプル記事は差し替えられます。Workers 向けの静的ビルドに必要なため、記事は1本以上登録してください。カテゴリと記事の slug は、小文字の英数字とハイフンで指定します。
 4. `npm ci`、`npm run dev`、`npm test` で自分の内容を確認します。公開時は `cloudflare.config.ts` の Worker 名を自分用に決め、下記の公開ガイドに従って認証と公開先を設定します。
 

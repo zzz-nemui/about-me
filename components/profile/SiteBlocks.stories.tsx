@@ -9,8 +9,8 @@ type Story = StoryObj<typeof meta>;
 export const UserDefinedSections: Story = {
   args: {
     blocks: [
-      { kind: 'text', heading: '今取り組んでいること', body: '数値実験の再現性を検討しています。' },
-      { kind: 'links', heading: '作ったもの', links: [{ title: '計算ツール', url: 'https://example.org/tool' }] },
+      { kind: 'text', heading: 'Current work', body: 'I am exploring reproducibility in numerical experiments.' },
+      { kind: 'links', heading: 'Projects', links: [{ title: 'Calculator', url: 'https://example.org/tool' }] },
     ],
   },
 };

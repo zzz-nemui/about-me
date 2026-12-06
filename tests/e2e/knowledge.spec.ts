@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('公開されている記事を開き、元のカテゴリへ戻る', async ({ page }) => {
+test('opens published articles and returns to the original category', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   await page.goto('/');
@@ -56,12 +56,12 @@ test('公開されている記事を開き、元のカテゴリへ戻る', async
   expect(pageErrors).toEqual([]);
 });
 
-test('存在しないパスは 404 を返す', async ({ page }) => {
+test('returns 404 for an unknown path', async ({ page }) => {
   const response = await page.goto('/__missing-e2e-page__/');
   expect(response?.status()).toBe(404);
 });
 
-test('Worker は公開 API を返し、未設定の編集 API を閉じる', async ({ request }) => {
+test('serves the public API and disables the unconfigured editor API', async ({ request }) => {
   const publicResponse = await request.get('/api/site');
   expect(publicResponse.status()).toBe(200);
   expect(await publicResponse.json()).toBeNull();

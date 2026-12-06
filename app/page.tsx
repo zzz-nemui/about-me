@@ -6,7 +6,7 @@ import { SiteHeader } from '../components/profile/SiteHeader';
 import { Card, CardContent } from '../components/ui/Card';
 import { profile } from '../content/profile';
 import { articleCategories, articles } from '../content/articles';
-import styles from './page.module.css';
+import { siteContent } from '../content/site';
 
 export default function Home() {
   const categories = articleCategories
@@ -17,39 +17,49 @@ export default function Home() {
     .filter((category) => category.articles.length > 0);
 
   const links = [
-    ...(profile.experience.length || profile.skills.length ? [{ title: 'プロフィール', href: '#profile' }] : []),
-    ...(profile.projects.length ? [{ title: '制作物', href: '#projects' }] : []),
-    ...(categories.length ? [{ title: '記事', href: '#articles' }] : []),
+    ...(profile.experience.length || profile.skills.length ? [{ title: siteContent.profileNavigationLabel, href: '#profile' }] : []),
+    ...(profile.projects.length ? [{ title: profile.headings.projects, href: '#projects' }] : []),
+    ...(categories.length ? [{ title: siteContent.articlesHeading, href: '#articles' }] : []),
   ];
 
   return (
     <PublishedHome>
-      <SiteHeader brand={<Link href="/">About Me</Link>} links={links} />
-      <main className={styles.home}>
+      <SiteHeader brand={<Link href="/">{siteContent.brand}</Link>} links={links} />
+      <main className="mx-auto max-w-6xl px-[clamp(1rem,5vw,3rem)] pb-[clamp(3rem,9vw,6rem)]">
         <ProfileOverview
           profile={profile}
-          actions={categories.length > 0 && <a className={styles.primaryLink} href="#articles">記事を読む <span aria-hidden="true">↓</span></a>}
+          actions={categories.length > 0 && (
+            <a
+              className="mt-6 inline-flex items-center gap-[0.65rem] rounded-lg bg-primary px-4 py-[0.6rem] text-[0.9rem] font-[680] text-primary-foreground! no-underline hover:bg-[#492b89]"
+              href="#articles"
+            >
+              {siteContent.readArticlesLabel} <span aria-hidden="true">↓</span>
+            </a>
+          )}
         />
-        <PublishedTools />
+        <PublishedTools heading={siteContent.toolsHeading} />
         {categories.length > 0 && (
-          <section id="articles" className={styles.writing} aria-label="記事">
-            <h2>記事</h2>
+          <section id="articles" className="mt-[clamp(2.25rem,6vw,4.75rem)]" aria-labelledby="articles-heading">
+            <h2 id="articles-heading" className="m-0 mb-[0.65rem] text-[clamp(1.35rem,3vw,1.8rem)] tracking-[-0.04em]">{siteContent.articlesHeading}</h2>
             <CategoryNavigation categories={categories} />
-            <div className={styles.categories}>
+            <div className="mt-[1.2rem] grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-5">
               {categories.map(({ slug, title, articles: entries }) => (
-                <section key={slug} id={slug} className={styles.category}>
-                  <h3>{title}</h3>
-                  <ul className={styles.articles}>
+                <section key={slug} id={slug}>
+                  <h3 className="m-0 mb-[0.65rem] text-[0.85rem] text-muted-foreground">{title}</h3>
+                  <ul className="m-0 grid list-none gap-[0.65rem] p-0">
                     {entries.map((article) => (
                       <li key={article.slug}>
-                        <Card className={styles.articleCard}>
+                        <Card className="transition-colors duration-180 hover:border-[#b7a4dc] hover:bg-[#fcfaff] motion-reduce:transition-none">
                           <CardContent className="p-0">
-                            <Link className={styles.articleLink} href={`/knowledge/${slug}/${article.slug}/`}>
-                              <div>
-                                <h4>{article.title}</h4>
-                                <p>{article.description}</p>
+                            <Link
+                              className="flex min-h-28 items-start justify-between gap-4 rounded-xl px-5 py-[1.15rem] text-card-foreground! no-underline wrap-anywhere"
+                              href={`/knowledge/${slug}/${article.slug}/`}
+                            >
+                              <div className="min-w-0">
+                                <h4 className="m-0 text-[1.05rem]">{article.title}</h4>
+                                <p className="m-0 mt-[0.45rem] text-[0.9rem] text-muted-foreground">{article.description}</p>
                               </div>
-                              <span aria-hidden="true">↗</span>
+                              <span className="text-[1.15rem] text-primary" aria-hidden="true">↗</span>
                             </Link>
                           </CardContent>
                         </Card>

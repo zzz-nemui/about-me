@@ -51,15 +51,15 @@ export function PublishedHome({ children }: { children: ReactNode }) {
   return <PublishedToolContext value={site && 'tools' in site ? site.tools : []}>{children}</PublishedToolContext>;
 }
 
-export function PublishedTools() {
-  return <PublishedToolLinks tools={useContext(PublishedToolContext)} />;
+export function PublishedTools({ heading }: { heading: string }) {
+  return <PublishedToolLinks heading={heading} tools={useContext(PublishedToolContext)} />;
 }
 
-export function PublishedToolLinks({ tools }: { tools: readonly SiteLink[] }) {
+export function PublishedToolLinks({ heading, tools }: { heading: string; tools: readonly SiteLink[] }) {
   if (tools.length === 0) return null;
   return (
-    <section aria-label="ツール" className={styles.tools}>
-      <h2>ツール</h2>
+    <section aria-label={heading} className={styles.tools}>
+      <h2>{heading}</h2>
       <ul>
         {tools.map(({ title, url }, index) => (
           <li key={`${index}:${url}`}>
