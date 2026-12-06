@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "npm run db:migrate:local && vite dev",
-    "db:migrate:local": "cf d1 migrations apply bba0c332-c34f-488a-a4df-a0202649289f --mode development --local",
-    "db:status:local": "cf d1 migrations list bba0c332-c34f-488a-a4df-a0202649289f --mode development --local",
+    "db:migrate:local": "cf d1 migrations apply bba0c332-c34f-488a-a4df-a0202649289f --mode development --local --dir db/migrations",
+    "db:status:local": "cf d1 migrations list bba0c332-c34f-488a-a4df-a0202649289f --mode development --local --dir db/migrations",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "storybook": "storybook dev -p 6006",

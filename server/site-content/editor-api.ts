@@ -1,5 +1,5 @@
 import type { createOwnerAuthenticator } from './owner-authentication.ts';
-import type { SiteContentStore } from './store.ts';
+import type { SiteContentStore } from '../../db/site-content-store.ts';
 import { isSiteDocument, record } from '../../lib/site-document.ts';
 
 const maxBodyBytes = 65_536;
