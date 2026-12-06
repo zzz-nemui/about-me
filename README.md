@@ -44,6 +44,17 @@ npm run cf:preview
 
 配信方式と無料枠の制約は [ADR 0002](docs/adr/0002-vinext-on-workers.md) を参照してください。
 
+### ローカル D1
+
+`npm run dev` は起動前に `migrations/` の未適用 SQL をローカル D1 に適用します。ローカル環境の起動に Cloudflare アカウントや API トークンは不要です。状態は `.cloudflare/state/` に保存され、開発サーバーを止めても保持されます。
+
+```sh
+npm run db:status:local
+npm run db:migrate:local
+```
+
+スキーマを変更するときは `migrations/` に次の番号の SQL ファイルを追加します。適用履歴が残るため、同じコマンドを再実行しても適用済みの SQL は再実行されません。CI でも空のローカル D1 にこの手順でマイグレーションを適用します。本番 D1 のバインドとマイグレーションは、公開ページを D1 につなぐ段階で設定します。
+
 ## テスト
 
 初回は `npm run test:e2e:install` で Chromium を取得します。Linux で Chromium のシステム依存関係も必要な場合は `npm run test:e2e:install -- --with-deps` を使います。
