@@ -54,17 +54,16 @@ MVP の開発環境は `.nvmrc`、`npm ci`、Linux 上の CI でそろえます�
 
 ## Cloudflare Workers への公開
 
-初回は `npm exec -- cf auth login` でログインし、公開先のアカウント ID を環境変数 `CLOUDFLARE_ACCOUNT_ID` に設定します。公開先の Worker 名は `cloudflare.config.ts` の `mathematical-engineers-survival-kit` です。
+GitHub の **Settings → Environments** で `production` を作成し、デプロイを許可するブランチを `main` に限定します。その環境に次を登録します。
 
-`main` にマージされた公開対象のコミットで、`.nvmrc` の Node.js を使って次を実行します。
+| 種別 | 名前 | 値 |
+| --- | --- | --- |
+| Environment variable | `CLOUDFLARE_ACCOUNT_ID` | 公開先の Cloudflare アカウント ID |
+| Environment secret | `CLOUDFLARE_API_TOKEN` | 公開先アカウントに限定した、Workers のデプロイ用 API トークン |
 
-```sh
-npm ci
-npm run cf:build
-npm run cf:deploy
-```
+Worker 名は `cloudflare.config.ts` の `mathematical-engineers-survival-kit` です。`main` の CI が成功したら、GitHub の **Actions → Deploy Workers → Run workflow** で `main` を選択して実行します。ワークフローは対象コミットの CI 成功を確認し、ビルド済みの成果物をデプロイします。トークンは公開ステップだけで使います。
 
-最後のコマンドで公開されます。出力された URL でトップページ、Bayes の定理の記事と数式、存在しない記事の 404 を確認します。 [vinext の公開手順](https://vinext.dev/docs/deploying/cloudflare)
+公開 URL でトップ、両記事、数式とコード例、カテゴリへの戻りリンク、存在しない記事の 404 を確認します。 [Cloudflare CLI の公開手順](https://developers.cloudflare.com/cf/projects/#deploy)
 
 ## Git フック
 
@@ -82,7 +81,7 @@ git config --local core.hooksPath .githooks
 
 `main` への変更はPRを作り、最新の `main` を取り込んだ状態で `repository-checks` に合格してからGitHub上でマージします。
 
-GitHub Actions は PR と `main` への push で実行します。標準 Linux ランナー1台でフックの構文、差分、依存関係の再現性、ESLint、型、Cloudflare 向けビルド、ブラウザ E2E を検査します。ESLintではJavaScript、Next.js、React Hooks、TypeScriptのルールを使用します。同じ PR またはブランチの古い実行はキャンセルします。ジョブの上限は5分です。Cloudflare への公開には上記の手動手順を使います。
+GitHub Actions は PR と `main` への push で実行します。標準 Linux ランナー1台でフックの構文、差分、依存関係の再現性、ESLint、型、Cloudflare 向けビルド、ブラウザ E2E を検査します。ESLintではJavaScript、Next.js、React Hooks、TypeScriptのルールを使用します。同じ PR またはブランチの古い実行はキャンセルします。ジョブの上限は5分です。Cloudflare への公開は上記のデプロイ用ワークフローから手動で実行します。
 
 依存関係をインストールする前に `npm audit --audit-level=low` で監査します。開発依存も対象に含め、既知の脆弱性を検出すると必須チェック `repository-checks` が失敗します。`npm ci --no-audit` はインストール時の重複監査を省きます。
 
