@@ -15,3 +15,33 @@ test('ホームに設定したプロフィールを表示する', async ({ page 
     await expect(page.getByRole('heading', { level: 2, name: heading })).toHaveCount(items.length ? 1 : 0);
   }
 });
+
+test('公開サイト名とツールを表示し、記事から戻っても維持する', async ({ page }) => {
+  const siteTitle = '公開されたサイト';
+  const siteDescription = '公開された説明';
+  const toolTitle = '<b>計算ツール</b>';
+  await page.route('**/api/site', (route) => route.fulfill({
+    json: {
+      revision: 1,
+      document: {
+        siteTitle,
+        siteDescription,
+        tools: [{ title: toolTitle, url: 'https://example.org/calculator' }],
+      },
+    },
+  }));
+
+  await page.goto('/');
+  const tools = page.getByRole('region', { name: 'ツール' });
+  const tool = tools.getByRole('link', { name: toolTitle });
+  await expect(page).toHaveTitle(siteTitle);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', siteDescription);
+  await expect(tool).toBeVisible();
+  await expect(tool.locator('b')).toHaveCount(0);
+
+  const article = page.getByRole('region', { name: '記事', exact: true }).locator('section[id] a').first();
+  await article.click();
+  await page.getByRole('link', { name: '記事一覧へ戻る' }).click();
+  await expect(tool).toBeVisible();
+  await expect(page).toHaveTitle(siteTitle);
+});

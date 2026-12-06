@@ -1,8 +1,8 @@
 import type { createOwnerAuthenticator } from './owner-authentication.ts';
 import type { SiteContentStore } from './store.ts';
+import { isSiteDocument, record } from '../../lib/site-document.ts';
 
 const maxBodyBytes = 65_536;
-const maxTools = 20;
 
 type AuthenticateOwner = ReturnType<typeof createOwnerAuthenticator>;
 
@@ -16,35 +16,6 @@ function json(value: unknown, status = 200, headers?: HeadersInit) {
   responseHeaders.set('cache-control', 'no-store');
   responseHeaders.set('x-content-type-options', 'nosniff');
   return Response.json(value, { status, headers: responseHeaders });
-}
-
-function record(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function text(value: unknown, maxLength: number, allowEmpty = false): value is string {
-  return typeof value === 'string' && value.length <= maxLength && (allowEmpty || value.trim().length > 0);
-}
-
-function httpsUrl(value: unknown): boolean {
-  if (!text(value, 2048) || !value.startsWith('https://') || /\s/.test(value)) return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password;
-  } catch {
-    return false;
-  }
-}
-
-function siteDocument(value: unknown): value is Record<string, unknown> {
-  return record(value)
-    && Object.keys(value).length === 3
-    && text(value.siteTitle, 120)
-    && text(value.siteDescription, 320, true)
-    && Array.isArray(value.tools)
-    && value.tools.length <= maxTools
-    && value.tools.every((tool: unknown) => record(tool) && Object.keys(tool).length === 2
-      && text(tool.title, 120) && httpsUrl(tool.url));
 }
 
 async function readJson(request: Request): Promise<{ value: unknown } | { status: 400 | 413 | 415 }> {
@@ -116,7 +87,7 @@ export async function handleSiteContentRequest(
   }
 
   if (draft) {
-    if (Object.keys(input).length !== 2 || !siteDocument(input.document)) {
+    if (Object.keys(input).length !== 2 || !isSiteDocument(input.document)) {
       return json({ error: 'invalid_document' }, 400);
     }
     const revision = await store.saveDraft(input.document, input.revision);
