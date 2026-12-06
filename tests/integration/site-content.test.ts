@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import { Miniflare } from 'miniflare';
+import { handleSiteContentRequest } from '../../server/site-content/editor-api.ts';
 import { SiteContentStore } from '../../server/site-content/store.ts';
 
 const migration = new URL('../../migrations/0001_site_content.sql', import.meta.url);
 
-test('D1 keeps draft saves private and publishes exactly the requested revision', async (t) => {
+async function createStore(t: TestContext) {
   const miniflare = new Miniflare({
     workers: [{
       config: {
@@ -26,7 +27,11 @@ test('D1 keeps draft saves private and publishes exactly the requested revision'
 
   const database = await miniflare.getD1Database('CONTENT_DB');
   await database.prepare(await readFile(migration, 'utf8')).run();
-  const store = new SiteContentStore(database);
+  return new SiteContentStore(database);
+}
+
+test('D1 keeps draft saves private and publishes exactly the requested revision', async (t) => {
+  const store = await createStore(t);
 
   assert.equal(await store.readDraft(), null);
   assert.equal(await store.readPublished(), null);
@@ -55,4 +60,61 @@ test('D1 keeps draft saves private and publishes exactly the requested revision'
   assert.equal(revisions.filter((revision) => revision === null).length, 1);
   assert.deepEqual(await store.readDraft(), { revision: 3, document: candidates[revisions.indexOf(3)] });
   assert.deepEqual(await store.readPublished(), { revision: 2, document: updated });
+});
+
+
+test('editor API validates, saves and publishes while public reads only see the published revision', async (t) => {
+  const store = await createStore(t);
+  const origin = 'https://about-me.example';
+  const document = {
+    siteTitle: 'My site',
+    siteDescription: 'A personal portfolio.',
+    tools: [{ title: 'My tool', url: 'https://example.org/tool' }],
+  };
+  function call(path: string, { method = 'GET', body, owner = true, requestOrigin = origin }:
+    { method?: string; body?: string; owner?: boolean; requestOrigin?: string } = {}) {
+    return handleSiteContentRequest(new Request(origin + path, {
+      method,
+      body,
+      headers: { origin: requestOrigin, 'content-type': 'application/json' },
+    }), store, async () => owner ? { authorized: true } : { authorized: false, status: 401 });
+  }
+
+  const draft = '/api/editor/draft';
+  const publish = '/api/editor/publish';
+  const publicPath = '/api/site';
+  const body = JSON.stringify({ revision: 0, document });
+  assert.equal((await call(draft, { owner: false })).status, 401);
+  assert.equal((await call(draft, { method: 'PUT', body, requestOrigin: 'https://other.example' })).status, 403);
+  assert.equal((await call(draft, { method: 'PUT', body: ' '.repeat(65_537) })).status, 413);
+  assert.equal((await call(draft, { method: 'PUT', body: '{invalid' })).status, 400);
+  for (const invalid of [
+    { ...document, siteTitle: 'x'.repeat(121) },
+    { ...document, tools: [{ title: 'Invalid URL', url: 'http://example.org/tool' }] },
+    { ...document, tools: [{ title: 'Relative URL', url: 'https:example.org/tool' }] },
+    { ...document, tools: [{ title: 'Invalid URL', url: 'javascript:void(0)' }] },
+    { ...document, tools: Array(21).fill(document.tools[0]) },
+    { ...document, extra: 'Unexpected field' },
+  ]) {
+    assert.equal((await call(draft, { method: 'PUT', body: JSON.stringify({ revision: 0, document: invalid }) })).status, 400);
+  }
+  assert.equal((await call(publish, { method: 'POST', body: '{"revision":1}' })).status, 409);
+
+  assert.deepEqual(await (await call(publicPath, { owner: false })).json(), null);
+  const saved = await call(draft, { method: 'PUT', body });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await saved.json(), { revision: 1 });
+  assert.equal((await call(draft, { method: 'PUT', body })).status, 409);
+  assert.deepEqual(await (await call(draft)).json(), { revision: 1, document });
+  assert.deepEqual(await (await call(publicPath, { owner: false })).json(), null);
+
+  assert.equal((await call(publish, { method: 'POST', body: '{"revision":1}' })).status, 200);
+  assert.deepEqual(await (await call(publicPath, { owner: false })).json(), { revision: 1, document });
+
+  const updated = { ...document, siteTitle: '<b>New title</b>' };
+  assert.equal((await call(draft, { method: 'PUT', body: JSON.stringify({ revision: 1, document: updated }) })).status, 200);
+  assert.deepEqual(await (await call(draft)).json(), { revision: 2, document: updated });
+  assert.equal((await call(publish, { method: 'POST', body: '{"revision":1}' })).status, 409);
+  assert.deepEqual(await (await call(publicPath, { owner: false })).json(), { revision: 1, document });
 });
