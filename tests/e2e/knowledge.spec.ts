@@ -43,9 +43,20 @@ test('opens published articles and returns to the original category', async ({ p
         await expect(exponent).toHaveValue('-16');
         await expect(direct).toHaveText('0');
         await expect(stable).toHaveText('5.000000e-17');
+        const reference = demo.getByLabel('高精度の参照値');
+        await expect(reference).toHaveText('4.9999999999999999e-17');
         await exponent.selectOption('-1');
         await expect(direct).toHaveText('4.880885e-2');
         await expect(stable).toHaveText('4.880885e-2');
+        await expect(reference).toHaveText('4.8808848170151547e-2');
+        const datasetUrl = await demo.getByRole('link', { name: '参照データ（JSON）' }).getAttribute('href');
+        expect(datasetUrl).toBe('/data/cancellation-reference.json');
+        const dataset = await page.request.get(datasetUrl!);
+        expect(dataset.ok()).toBe(true);
+        expect(await dataset.json()).toMatchObject({
+          precisionDigits: 80,
+          samples: expect.arrayContaining([{ exponent: -1, reference: '4.8808848170151547e-2' }]),
+        });
       }
 
       await page.getByRole('link', { name: '記事一覧へ戻る' }).click();
