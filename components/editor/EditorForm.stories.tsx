@@ -6,11 +6,11 @@ const meta = {
   args: {
     document: {
       version: 2,
-      siteTitle: '私のポートフォリオ',
-      siteDescription: '研究、制作、学びの記録です。',
+      siteTitle: 'My portfolio',
+      siteDescription: 'Notes on research, projects, and learning.',
       blocks: [
-        { kind: 'text', heading: '今取り組んでいること', body: '数値実験の再現性を検討しています。' },
-        { kind: 'links', heading: '道具箱', links: [{ title: '計算ツール', url: 'https://example.org/tool' }] },
+        { kind: 'text', heading: 'Current work', body: 'I am exploring reproducibility in numerical experiments.' },
+        { kind: 'links', heading: 'Toolbox', links: [{ title: 'Calculator', url: 'https://example.org/tool' }] },
       ],
     },
     canSave: true,

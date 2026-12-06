@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteHeader } from '../../../../components/profile/SiteHeader';
 import { articles } from '../../../../content/articles';
+import { siteContent } from '../../../../content/site';
 import styles from './page.module.css';
 
 export function generateStaticParams() {
@@ -20,9 +21,9 @@ export default async function ArticlePage({
   const Article = article.content;
   return (
     <>
-      <SiteHeader brand={<Link href="/">About Me</Link>} />
+      <SiteHeader brand={<Link href="/">{siteContent.brand}</Link>} />
       <main className={styles.reading}>
-        <Link className={styles.back} href={`/#${article.category}`}>記事一覧へ戻る</Link>
+        <Link className={styles.back} href={`/#${article.category}`}>{siteContent.returnToArticlesLabel}</Link>
         <article className={styles.article}>
           <h1>{article.title}</h1>
           <Article />

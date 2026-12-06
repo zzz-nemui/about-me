@@ -9,8 +9,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const categories = [
-  { slug: 'mathematical-foundations', title: '数理の基礎' },
-  { slug: 'numerical-computing', title: '数値計算' },
+  { slug: 'mathematical-foundations', title: 'Mathematical foundations' },
+  { slug: 'numerical-computing', title: 'Numerical computing' },
 ];
 
 export const MultipleCategories: Story = {

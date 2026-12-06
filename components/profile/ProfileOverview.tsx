@@ -15,7 +15,7 @@ export function ProfileOverview({ profile, actions }: { profile: Profile; action
         {profile.interests.length > 0 && (
           <Card className={styles.interests}>
             <CardContent>
-              <h2>関心</h2>
+              <h2>{profile.headings.interests}</h2>
               <ul>
                 {profile.interests.map((interest) => <li key={interest}>{interest}</li>)}
               </ul>
@@ -27,7 +27,7 @@ export function ProfileOverview({ profile, actions }: { profile: Profile; action
         <div className={styles.details} id="profile">
           {profile.experience.length > 0 && (
             <section>
-              <h2>経験</h2>
+              <h2>{profile.headings.experience}</h2>
               <ul className={styles.entries}>
                 {profile.experience.map(({ title, description }) => (
                   <li key={title}><strong>{title}</strong><p>{description}</p></li>
@@ -37,7 +37,7 @@ export function ProfileOverview({ profile, actions }: { profile: Profile; action
           )}
           {profile.skills.length > 0 && (
             <section>
-              <h2>知識・技術</h2>
+              <h2>{profile.headings.skills}</h2>
               <ul className={styles.skills}>
                 {profile.skills.map((skill) => <li key={skill}>{skill}</li>)}
               </ul>
@@ -47,7 +47,7 @@ export function ProfileOverview({ profile, actions }: { profile: Profile; action
       )}
       {profile.projects.length > 0 && (
         <section className={styles.projects} id="projects" aria-labelledby="projects-heading">
-          <h2 id="projects-heading">制作物</h2>
+          <h2 id="projects-heading">{profile.headings.projects}</h2>
           <ul className={styles.projectGrid}>
             {profile.projects.map(({ title, description, href }) => (
               <li key={title}>

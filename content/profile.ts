@@ -1,6 +1,12 @@
 export type Profile = {
   name: string;
   introduction: string;
+  headings: {
+    experience: string;
+    skills: string;
+    projects: string;
+    interests: string;
+  };
   experience: readonly { title: string; description: string }[];
   skills: readonly string[];
   projects: readonly { title: string; description: string; href?: string }[];
@@ -10,6 +16,12 @@ export type Profile = {
 export const profile: Profile = {
   name: 'あなたの名前',
   introduction: '数学を学び、理論と計算のつながりを探究しています。',
+  headings: {
+    experience: '経験',
+    skills: '知識・技術',
+    projects: '制作物',
+    interests: '関心',
+  },
   experience: [
     { title: '数理を学んだ経験', description: '確率論を学び、定義から定理を導けるように整理しています。' },
   ],

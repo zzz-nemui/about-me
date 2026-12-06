@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { profile } from '../../content/profile';
 
-test('ホームに設定したプロフィールを表示する', async ({ page }) => {
+test('shows the configured profile on the home page', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(profile.name);
   await expect(page.getByRole('heading', { level: 1, name: profile.name })).toBeVisible();
@@ -11,19 +11,36 @@ test('ホームに設定したプロフィールを表示する', async ({ page 
   await expect(page.getByRole('region', { name: '記事', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   for (const [heading, items] of [
-    ['経験', profile.experience],
-    ['知識・技術', profile.skills],
-    ['制作物', profile.projects],
-    ['関心', profile.interests],
+    [profile.headings.experience, profile.experience],
+    [profile.headings.skills, profile.skills],
+    [profile.headings.projects, profile.projects],
+    [profile.headings.interests, profile.interests],
   ] as const) {
     await expect(page.getByRole('heading', { level: 2, name: heading })).toHaveCount(items.length ? 1 : 0);
   }
 });
 
-test('公開サイト名とツールを表示し、記事から戻っても維持する', async ({ page }) => {
-  const siteTitle = '公開されたサイト';
-  const siteDescription = '公開された説明';
-  const toolTitle = '<b>計算ツール</b>';
+test('lays out article categories for the viewport width', async ({ page, isMobile }) => {
+  await page.goto('/');
+  const articles = page.getByRole('region', { name: '記事', exact: true });
+  const categories = articles.getByRole('heading', { level: 3 });
+  await expect(categories).toHaveCount(2);
+  const first = (await categories.nth(0).boundingBox())!;
+  const second = (await categories.nth(1).boundingBox())!;
+
+  if (isMobile) {
+    expect(second.x).toBeCloseTo(first.x);
+    expect(second.y).toBeGreaterThan(first.y);
+  } else {
+    expect(second.x).toBeGreaterThan(first.x);
+    expect(second.y).toBeCloseTo(first.y);
+  }
+});
+
+test('preserves the published site title and tools when returning from an article', async ({ page }) => {
+  const siteTitle = 'Published site';
+  const siteDescription = 'Published description';
+  const toolTitle = '<b>Calculator</b>';
   await page.route('**/api/site', (route) => route.fulfill({
     json: {
       revision: 1,
@@ -51,25 +68,25 @@ test('公開サイト名とツールを表示し、記事から戻っても維�
 });
 
 
-test('公開されたページ構成だけを指定順に表示する', async ({ page }) => {
+test('renders only the published blocks in their configured order', async ({ page }) => {
   await page.route('**/api/site', (route) => route.fulfill({
     json: {
       revision: 2,
       document: {
         version: 2,
-        siteTitle: '私が組み立てたページ',
-        siteDescription: '公開した内容だけを表示します。',
+        siteTitle: 'My custom page',
+        siteDescription: 'Only published content is visible.',
         blocks: [
-          { kind: 'links', heading: '私の参考資料', links: [{ title: '資料', url: 'https://example.org/resource' }] },
-          { kind: 'text', heading: '今の関心', body: '自由に入力した内容です。' },
+          { kind: 'links', heading: 'My references', links: [{ title: 'Resource', url: 'https://example.org/resource' }] },
+          { kind: 'text', heading: 'Current interests', body: 'This is custom content.' },
         ],
       },
     },
   }));
 
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: '私が組み立てたページ' })).toBeVisible();
-  await expect(page.locator('main section[id] h2')).toHaveText(['私の参考資料', '今の関心']);
-  await expect(page.getByRole('link', { name: '資料', exact: true })).toHaveAttribute('href', 'https://example.org/resource');
-  await expect(page.getByRole('heading', { level: 2, name: '制作物', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: 'My custom page' })).toBeVisible();
+  await expect(page.locator('main section[id] h2')).toHaveText(['My references', 'Current interests']);
+  await expect(page.getByRole('link', { name: 'Resource', exact: true })).toHaveAttribute('href', 'https://example.org/resource');
+  await expect(page.getByRole('heading', { level: 2, name: profile.headings.projects, exact: true })).toHaveCount(0);
 });
