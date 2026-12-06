@@ -2,7 +2,6 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 
@@ -42,6 +41,7 @@ jobs:
           package-manager-cache: false
 
       - run: npm ci --no-audit
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm run cf:build
         env:
