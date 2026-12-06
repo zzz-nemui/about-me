@@ -63,7 +63,7 @@ npm run db:migrate:local
 npm test
 ```
 
-`npm test` は Miniflare で D1 の統合テストを実行し、Workers 向けにビルドします。その後、Playwright がプレビューを起動して、デスクトップとモバイルの両方で記事の閲覧を検証します。D1 だけを検証する場合は `npm run test:integration`、ビルド済みなら `npm run test:e2e` で再実行できます。必須 CI の `repository-checks` でも、`cf:build` の成果物に対して同じテストを実行します。
+`npm test` は D1 と API の統合テスト、開発サーバーでの MDX 表示確認、Workers 向けのビルドを順に実行します。その後、Playwright がプレビューを起動して、デスクトップとモバイルの両方で記事の閲覧を検証します。D1 と API の統合テストは `npm run test:integration`、開発サーバーでトップと MDX 記事を確認する場合は `npm run test:dev`、ビルド済みのブラウザテストは `npm run test:e2e` で再実行できます。必須 CI の `repository-checks` でも、`cf:build` の成果物に対して同じテストを実行します。
 
 ## コンポーネントの確認
 

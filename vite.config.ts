@@ -7,7 +7,10 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [
-    mdx({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] }),
+    {
+      ...mdx({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] }),
+      enforce: 'pre',
+    },
     vinext(),
     cloudflare({
       viteEnvironment: { name: 'rsc', childEnvironments: ['ssr'] },
