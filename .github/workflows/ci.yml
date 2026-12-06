@@ -45,6 +45,9 @@ jobs:
       - run: npm ci --no-audit
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run build-storybook
       - run: npm run cf:build
         env:
           WRANGLER_SEND_METRICS: 'false'
+      - run: npm run test:e2e:install -- --with-deps
+      - run: npm run test:e2e

@@ -14,23 +14,10 @@
   overflow-wrap: anywhere;
 }
 
-.categoryLinks,
 .articles {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.categoryLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-  margin-block-start: 1.5rem;
-}
-
-.categoryLinks a {
-  color: #185e53;
-  text-underline-offset: 0.2em;
 }
 
 .category {
@@ -62,8 +49,7 @@
   background: #e7f1ee;
 }
 
-.articleLink:focus-visible,
-.categoryLinks a:focus-visible {
+.articleLink:focus-visible {
   outline: 2px solid #185e53;
   outline-offset: 3px;
 }
