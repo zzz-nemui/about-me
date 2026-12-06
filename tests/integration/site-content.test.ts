@@ -134,4 +134,32 @@ test('editor API validates, saves and publishes while public reads only see the 
   assert.deepEqual(await (await call(publicPath, { owner: false })).json(), { revision: 1, document });
   assert.equal((await call(publish, { method: 'POST', body: '{"revision":3}' })).status, 200);
   assert.deepEqual(await (await call(publicPath, { owner: false })).json(), { revision: 3, document: layout });
+
+  const page = {
+    id: 'page-1',
+    slug: 'resources',
+    title: 'Resources',
+    description: 'Selected references.',
+    blocks: [{ kind: 'text', heading: 'Overview', body: 'A short introduction.' }],
+  };
+  const article = { ...page, id: 'article-1', title: 'Resource notes' };
+  const managed = { ...layout, version: 3, pages: [page], articles: [article] };
+  for (const invalid of [
+    { ...managed, pages: [{ ...page, slug: 'invalid/path' }] },
+    { ...managed, pages: [page, { ...page, id: 'page-2' }] },
+    { ...managed, articles: [{ ...article, id: page.id }] },
+    { ...managed, pages: Array.from({ length: 21 }, (_, index) => ({ ...page, id: `page-${index}`, slug: `page-${index}` })) },
+    { ...managed, articles: [{ ...article, blocks: [{ kind: 'text', heading: 'Missing body' }] }] },
+  ]) {
+    const response = await call(draft, { method: 'PUT', body: JSON.stringify({ revision: 3, document: invalid }) });
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: 'invalid_document' });
+  }
+  const managedSave = await call(draft, { method: 'PUT', body: JSON.stringify({ revision: 3, document: managed }) });
+  assert.equal(managedSave.status, 200);
+  assert.deepEqual(await managedSave.json(), { revision: 4 });
+  assert.deepEqual(await (await call(draft)).json(), { revision: 4, document: managed });
+  assert.deepEqual(await (await call(publicPath, { owner: false })).json(), { revision: 3, document: layout });
+  assert.equal((await call(publish, { method: 'POST', body: '{"revision":4}' })).status, 200);
+  assert.deepEqual(await (await call(publicPath, { owner: false })).json(), { revision: 4, document: managed });
 });
