@@ -1,8 +1,25 @@
-# home
+# About Me
 
-数理技術者のサバイバルキットの開発リポジトリです。
+自分がどんな人かを、経験、学んだこと、作ったもの、いまの関心から伝える個人サイトのスターターです。
 
-MVP の完了条件と進捗は [リリースロードマップ](https://github.com/zzz-nemui/home/issues/9) で管理します。
+> A personal website starter for sharing who you are, what you’ve learned and built, and what you’re exploring.
+
+## プロダクトコンセプト
+
+初めて訪れた人が、プロフィールから関心のある話題や制作物に進み、本人の考え方や経験を具体例から知れるサイトを目指します。採用や共同研究での自己紹介にも、日々の学びを公開する場所にも使えます。数学の記事は、数式やコードを使った説明のサンプルです。
+
+複製した人は、まずコンテンツだけを差し替えて公開できます。自分の説明に必要になったら、コンポーネントを追加し、記事の中で図や操作できるデモを使う方向に拡張できます。開発環境からテスト・公開までを再現する手順もテンプレートに含みます。
+
+MVP の完了条件と進捗は [リリースロードマップ](https://github.com/zzz-nemui/about-me/issues/9) で管理します。
+
+## 自分のサイトを作る
+
+1. GitHub の **Use this template → Create a new repository** で、自分のリポジトリを作成します。
+2. `content/profile.ts` の名前、自己紹介、経験、知識・技術、制作物、関心を差し替えます。空の配列にした項目は表示されません。
+3. `content/articles/` に MDX 記事を置き、`content/articles.ts` に記事とカテゴリを登録します。サンプル記事は差し替えられます。Workers 向けの静的ビルドに必要なため、記事は1本以上登録してください。カテゴリと記事の slug は、小文字の英数字とハイフンで指定します。
+4. `npm ci`、`npm run dev`、`npm test` で自分の内容を確認します。公開時は `cloudflare.config.ts` の Worker 名を自分用に決め、下記の公開ガイドに従って認証と公開先を設定します。
+
+プロフィールや記事の差し替えは `content/` で行い、見せ方を変えたいときは `components/` を編集します。Storybook では、プロフィールの全項目を埋めた状態と自己紹介だけの状態を確認できます。
 
 ## ローカル開発
 
@@ -45,7 +62,8 @@ npm test
 | --- | --- |
 | `app/` | URL、ページの組み立て、レイアウトなど App Router の入口 |
 | `components/` | ページから独立して表示できる UI。対応するスタイルとストーリーを同じ場所に配置 |
-| `content/` | MDX 記事と記事一覧に必要なメタデータ |
+| `content/` | 複製後に差し替えるプロフィールと記事一覧のメタデータ |
+| `content/articles/` | 個人サイトに載せる MDX 記事 |
 | `tests/e2e/` | Workers プレビューに対するページ横断のブラウザテスト |
 | `.storybook/` | コンポーネントを単独で表示するための設定 |
 | `docs/adr/` | 配信方式などの設計判断 |
@@ -54,16 +72,7 @@ MVP の開発環境は `.nvmrc`、`npm ci`、Linux 上の CI でそろえます�
 
 ## Cloudflare Workers への公開
 
-GitHub の **Settings → Environments** で `production` を作成し、デプロイを許可するブランチを `main` に限定します。その環境に次を登録します。
-
-| 種別 | 名前 | 値 |
-| --- | --- | --- |
-| Environment variable | `CLOUDFLARE_ACCOUNT_ID` | 公開先の Cloudflare アカウント ID |
-| Environment secret | `CLOUDFLARE_API_TOKEN` | 公開先アカウントに限定した、Workers のデプロイ用 API トークン |
-
-Worker 名は `cloudflare.config.ts` の `mathematical-engineers-survival-kit` です。`main` の CI が成功したら、GitHub の **Actions → Deploy Workers → Run workflow** で `main` を選択して実行します。ワークフローは対象コミットの CI 成功を確認し、ビルド済みの成果物をデプロイします。トークンは公開ステップだけで使います。
-
-公開 URL でトップ、両記事、数式とコード例、カテゴリへの戻りリンク、存在しない記事の 404 を確認します。 [Cloudflare CLI の公開手順](https://developers.cloudflare.com/cf/projects/#deploy)
+[Cloudflare Workers の初回公開ガイド](docs/guides/workers-deployment.md) に沿って、Cloudflare のアカウントと認証情報を設定し、GitHub Actions の **Deploy Workers** から公開します。
 
 ## Git フック
 

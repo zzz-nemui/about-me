@@ -1,12 +1,23 @@
-import BayesTheorem from './bayes-theorem.mdx';
-import NumericalStability from './numerical-stability.mdx';
+import type { ComponentType } from 'react';
+import BayesTheorem from './articles/bayes-theorem.mdx';
+import NumericalStability from './articles/numerical-stability.mdx';
 
-export const articleCategories = [
+type ArticleCategory = { slug: string; title: string };
+
+type Article = {
+  category: string;
+  slug: string;
+  title: string;
+  description: string;
+  content: ComponentType;
+};
+
+export const articleCategories: readonly ArticleCategory[] = [
   { slug: 'mathematical-foundations', title: '数理の基礎' },
   { slug: 'numerical-computing', title: '数値計算' },
-] as const;
+];
 
-export const articles = [
+export const articles: readonly Article[] = [
   {
     category: 'mathematical-foundations',
     slug: 'bayes-theorem',

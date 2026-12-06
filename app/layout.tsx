@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { profile } from '../content/profile';
 import 'katex/dist/katex.min.css';
 
 export const metadata: Metadata = {
-  title: '数理技術者のサバイバルキット',
+  title: profile.name,
+  description: profile.introduction,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

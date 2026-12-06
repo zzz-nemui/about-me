@@ -25,7 +25,7 @@
   scroll-margin-block-start: 1rem;
 }
 
-.category h2 {
+.category h3 {
   margin: 0 0 0.75rem;
   font-size: 1.125rem;
 }
@@ -54,7 +54,7 @@
   outline-offset: 3px;
 }
 
-.articleLink h3 {
+.articleLink h4 {
   margin: 0;
   font-size: 1.125rem;
   text-decoration: underline;
