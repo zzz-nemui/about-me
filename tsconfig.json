@@ -24,6 +24,7 @@
     "content",
     "components",
     ".storybook",
+    "scripts",
     "tests",
     "server",
     "db",
