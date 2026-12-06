@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => ({
     compatibilityDate: '2026-06-01',
     compatibilityFlags: ['nodejs_compat'],
     assets: {
-      runWorkerFirst: ['/', '/api/site', '/api/site/', '/api/editor/*'],
+      runWorkerFirst: ['/', '/api/site', '/api/site/', '/api/editor/*', '/pages/*', '/articles/*'],
       htmlHandling: 'force-trailing-slash',
       notFoundHandling: '404-page',
     },

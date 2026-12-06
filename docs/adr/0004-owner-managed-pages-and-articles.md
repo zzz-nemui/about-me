@@ -18,7 +18,7 @@ The editor lists entries and lets the owner create, edit, and remove them in the
 
 ## First implementation slice
 
-1. Verify in a Workers preview that an entry slug created after a build can return rendered HTML, without disrupting the bundled MDX routes or their 404 behavior. The current build uses static export. Record any vinext configuration change required by this spike before changing production routing.
+1. Verify in a Workers preview that an entry slug created after a build can return rendered HTML, without disrupting the bundled MDX routes or their 404 behavior. Record any vinext configuration change required by this spike before changing production routing.
 2. Add document compatibility and validation tests. Cover legacy reads, slug collisions, stale saves and publishes, and draft-only entries.
 3. Add one browser flow for creating a page, saving it, previewing it, publishing it, and opening its public URL. Verify that the same URL returns 404 before publication. Extend the proven flow to articles.
 
@@ -28,8 +28,10 @@ Per-entry D1 rows would allow independently published entries and larger sites. 
 
 ## Workers routing verification
 
-A temporary App Router route at `/pages/[slug]/` exposed the slug in the initial HTML and called `notFound()` for a missing entry. With the current `output: 'export'` setting, vinext rejected the build because the dynamic route had no `generateStaticParams()`. Owner-created slugs are unknown at build time, so use the Workers runtime build for managed routes.
+A temporary App Router route at `/pages/[slug]/` exposed the slug in the initial HTML and called `notFound()` for a missing entry. With the original `output: 'export'` setting, vinext rejected the build because the dynamic route had no `generateStaticParams()`. Owner-created slugs are unknown at build time, so use the Workers runtime build for managed routes.
 
 In the isolated checkout, removing `output: 'export'` let `npm run cf:build` succeed. Workers preview rendered the initial HTML for a slug chosen after the build. The probe's missing route returned 404, both bundled MDX article URLs returned 200, and an unknown article returned 404. All 18 existing Playwright tests passed against the runtime build.
 
 The probe verified routing and rendering. The implementation still needs to resolve slugs from the published D1 snapshot and verify that saved drafts stay private.
+
+The public routes now use the runtime build, look up the requested slug in the published D1 snapshot, and render entry metadata and blocks in the initial HTML. Development tests use a real local D1 store to verify publication, anonymous 404 responses for draft-only entries, and slug changes. The browser UI for creating managed entries is a separate implementation step.

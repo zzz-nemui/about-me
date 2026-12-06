@@ -12,7 +12,7 @@
     "build-storybook": "storybook build",
     "test": "npm run test:integration && npm run test:dev && npm run build && npm run test:e2e",
     "test:integration": "node --test tests/integration/*.test.ts",
-    "test:dev": "npm run db:migrate:local && node --test tests/development/*.test.ts",
+    "test:dev": "npm run db:migrate:local && node --test --test-concurrency=1 tests/development/*.test.ts",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install chromium --only-shell",
     "cf:build": "npm run build && vinext-cloudflare deploy --dry-run",
