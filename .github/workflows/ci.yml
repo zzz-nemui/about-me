@@ -40,6 +40,8 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
 
+      - name: Audit npm dependencies
+        run: npm audit --audit-level=low
       - run: npm ci --no-audit
       - run: npm run lint
       - run: npm run typecheck
