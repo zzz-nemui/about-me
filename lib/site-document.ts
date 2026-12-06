@@ -6,7 +6,21 @@ export type SiteBlock =
 
 type SiteMetadata = { siteTitle: string; siteDescription: string };
 
-export type LayoutDocument = SiteMetadata & { version: 2; blocks: SiteBlock[] };
+type ManagedEntry = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  blocks: SiteBlock[];
+};
+
+type ManagedSiteDocument = {
+  version: 3;
+  pages: ManagedEntry[];
+  articles: ManagedEntry[];
+};
+
+export type LayoutDocument = SiteMetadata & { blocks: SiteBlock[] } & ({ version: 2 } | ManagedSiteDocument);
 export type SiteDocument = LayoutDocument | (SiteMetadata & { tools: SiteLink[] });
 
 export const siteDocumentLimits = {
@@ -16,6 +30,8 @@ export const siteDocumentLimits = {
   url: 2048,
   links: 20,
   blocks: 20,
+  entriesPerCollection: 20,
+  entryKey: 64,
 } as const;
 
 export function record(value: unknown): value is Record<string, unknown> {
@@ -50,12 +66,42 @@ function isSiteBlock(value: unknown): value is SiteBlock {
     && value.links.length <= siteDocumentLimits.links && value.links.every((link: unknown) => isSiteLink(link));
 }
 
+function isBlockList(value: unknown): value is SiteBlock[] {
+  return Array.isArray(value) && value.length <= siteDocumentLimits.blocks && value.every(isSiteBlock);
+}
+
+function isEntryKey(value: unknown): value is string {
+  return text(value, siteDocumentLimits.entryKey) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+}
+
+function isManagedCollection(value: unknown, ids: Set<string>): value is ManagedEntry[] {
+  if (!Array.isArray(value) || value.length > siteDocumentLimits.entriesPerCollection) return false;
+
+  const slugs = new Set<string>();
+  for (const entry of value) {
+    if (!record(entry) || Object.keys(entry).length !== 5
+      || !isEntryKey(entry.id) || ids.has(entry.id)
+      || !isEntryKey(entry.slug) || slugs.has(entry.slug)
+      || !text(entry.title, siteDocumentLimits.title)
+      || !text(entry.description, siteDocumentLimits.description, true)
+      || !isBlockList(entry.blocks)) return false;
+
+    ids.add(entry.id);
+    slugs.add(entry.slug);
+  }
+  return true;
+}
+
 export function isSiteDocument(value: unknown): value is SiteDocument {
   if (!record(value) || !text(value.siteTitle, siteDocumentLimits.title)
     || !text(value.siteDescription, siteDocumentLimits.description, true)) return false;
   if (value.version === 2) {
-    return Object.keys(value).length === 4 && Array.isArray(value.blocks)
-      && value.blocks.length <= siteDocumentLimits.blocks && value.blocks.every(isSiteBlock);
+    return Object.keys(value).length === 4 && isBlockList(value.blocks);
+  }
+  if (value.version === 3) {
+    const ids = new Set<string>();
+    return Object.keys(value).length === 6 && isBlockList(value.blocks)
+      && isManagedCollection(value.pages, ids) && isManagedCollection(value.articles, ids);
   }
   return Object.keys(value).length === 3 && Array.isArray(value.tools)
     && value.tools.length <= siteDocumentLimits.links && value.tools.every((link: unknown) => isSiteLink(link, false));
