@@ -18,7 +18,7 @@ export default async function ArticlePage({
   const Article = article.content;
   return (
     <main>
-      <Link href="/">記事一覧へ戻る</Link>
+      <Link href={`/#${article.category}`}>記事一覧へ戻る</Link>
       <article>
         <h1>{article.title}</h1>
         <Article />
