@@ -2,8 +2,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { articles } from '../../../../content/articles';
 
-export const dynamicParams = false;
-
 export function generateStaticParams() {
   return articles.map(({ category, slug }) => ({ category, slug }));
 }

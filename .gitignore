@@ -79,6 +79,8 @@ web_modules/
 out
 next-env.d.ts
 .wrangler/
+.vinext/
+.cloudflare/
 
 # Nuxt.js build / generate output
 .nuxt

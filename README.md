@@ -12,7 +12,7 @@ npm ci
 npm run dev
 ```
 
-Cloudflare Workers のローカルプレビューでは、静的出力を生成してから Wrangler を起動します。`cf:build` のデプロイ手順は dry run で実行されます。
+開発サーバーとビルドには、Next.js App Router互換のvinextを使用します。`cf:build` は Workers 向けの成果物をビルドしたあと、デプロイ設定をdry runで検証します。`cf:preview` はビルド済みの成果物をローカルで配信します。
 
 ```sh
 npm run typecheck
@@ -20,7 +20,7 @@ npm run cf:build
 npm run cf:preview
 ```
 
-配信方式と無料枠の制約は [ADR 0001](docs/adr/0001-static-export-on-workers.md) を参照してください。
+配信方式と無料枠の制約は [ADR 0002](docs/adr/0002-vinext-on-workers.md) を参照してください。
 
 ## Git フック
 

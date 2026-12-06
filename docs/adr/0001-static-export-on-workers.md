@@ -2,6 +2,8 @@
 
 確認日 2026年12月6日
 
+この決定は [ADR 0002](0002-vinext-on-workers.md) に引き継ぎました。
+
 ## 決定
 
 標準 Next.js App Router の `output: 'export'` で公開ページをビルドし、`out/` を Workers Static Assets で配信する。記事の URL はビルド時に `generateStaticParams` で列挙する。MDX と数式もビルド時に処理する。URL の末尾スラッシュと 404 ページの扱いは Wrangler 側で設定する。
