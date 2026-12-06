@@ -35,3 +35,15 @@ jobs:
           fi
           git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol \
             diff --check "$BASE_SHA" HEAD --
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - run: npm ci --no-audit
+      - run: npm run typecheck
+      - run: npm run cf:build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          WRANGLER_SEND_METRICS: 'false'
